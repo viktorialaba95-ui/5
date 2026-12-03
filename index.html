@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>НМТ: Тема 5. Руські удільні князівства в складі іноземних держав — @hist.viktoria</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        pageBg: '#F6F4EC',
+                        cardCream: '#FAF9F4',
+                        cardBorder: '#E7E3D7',
+                        iconBox: '#EFECE2',
+                        forest: '#243C2E',
+                        forestDark: '#192B20',
+                        forestSoft: '#4B6355',
+                        forestBadgeBg: '#E6ECE8',
+                        roseBadgeBg: '#F1E3E4',
+                        roseBadgeText: '#7D3B43',
+                        goldAccent: '#C9983E',
+                        goldSoft: '#F6EBD4',
+                        ink: '#212D26',
+                        muted: '#6C736E',
+                    }
+                }
+            }
+        };
+
+        window.RESOLVED_PHOTO_CACHE = window.RESOLVED_PHOTO_CACHE || {};
+
+        window.onCulturePhotoLoaded = function(itemId) {
+            const img = document.getElementById(`photo_${itemId}`);
+            const loader = document.getElementById(`loader_${itemId}`);
+            if (img && img.currentSrc) {
+                window.RESOLVED_PHOTO_CACHE[itemId] = img.currentSrc;
+            }
+            if (loader) {
+                loader.classList.add('hidden');
+            }
+        };
+
+        window.searchWikimediaCommonsFallback = async function(queries) {
+            const queryList = Array.isArray(queries) ? queries : [queries];
+            for (const q of queryList) {
+                if (!q) continue;
+                try {
+                    if (q.startsWith("File:")) {
+                        const directApi = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*`;
+                        const resDirect = await fetch(directApi);
+                        const dataDirect = await resDirect.json();
+                        const directPages = Object.values(dataDirect?.query?.pages || {});
+                        for (const p of directPages) {
+                            const ii = p?.imageinfo?.[0];
+                            if (ii && (ii.thumburl || ii.url)) return ii.thumburl || ii.url;
+                        }
+                    }
+                    const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*`;
+                    const res = await fetch(apiUrl);
+                    const data = await res.json();
+                    const pages = Object.values(data?.query?.pages || {});
+                    for (const p of pages) {
+                        const titleLower = (p?.title || "").toLowerCase();
+                        if (titleLower.endsWith(".svg") || titleLower.includes("map") || titleLower.includes("coat_of_arms")) {
+                            continue;
+                        }
+                        const ii = p?.imageinfo?.[0];
+                        if (ii && (ii.thumburl || ii.url)) {
+                            return ii.thumburl || ii.url;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return null;
+        };
+
+        window.onCulturePhotoError = async function(imgEl) {
+            if (!imgEl) return;
+            const itemId = imgEl.dataset.itemId;
+            const list = (typeof CULTURE_DATA !== 'undefined') ? CULTURE_DATA : [];
+            const item = list.find(c => c.id === itemId);
+            if (!item) {
+                imgEl.style.display = 'none';
+                return;
+            }
+
+            const nextAttempt = parseInt(imgEl.dataset.attempt || '0', 10) + 1;
+            imgEl.dataset.attempt = String(nextAttempt);
+
+            if (item.photoUrls && nextAttempt < item.photoUrls.length) {
+                imgEl.src = item.photoUrls[nextAttempt];
+                return;
+            }
+
+            if (!imgEl.dataset.apiTried && (item.wikiSearch || item.wikiQueries)) {
+                imgEl.dataset.apiTried = 'true';
+                const queries = item.wikiQueries || [item.wikiSearch];
+                const apiPhoto = await window.searchWikimediaCommonsFallback(queries);
+                if (apiPhoto) {
+                    window.RESOLVED_PHOTO_CACHE[itemId] = apiPhoto;
+                    imgEl.src = apiPhoto;
+                    return;
+                }
+            }
+
+            const loader = document.getElementById(`loader_${itemId}`);
+            if (loader) {
+                loader.classList.remove('hidden');
+                loader.innerHTML = `<span class="text-2xl mb-1">🏛️</span><span class="px-3 text-center text-forestDark font-bold">${item.name}</span>`;
+            }
+            imgEl.style.display = 'none';
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F6F4EC;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(201, 152, 62, 0.13) 0%, transparent 28%),
+                radial-gradient(circle at 88% 18%, rgba(125, 59, 67, 0.08) 0%, transparent 30%),
+                radial-gradient(circle at 50% 95%, rgba(36, 60, 46, 0.08) 0%, transparent 35%);
+            color: #212D26;
+            font-family: 'Montserrat', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .mode-card {
+            position: relative;
+            background-color: #FAF9F4;
+            border: 1.5px solid #E7E3D7;
+            border-radius: 22px;
+            box-shadow: 0 4px 20px -4px rgba(36, 60, 46, 0.06);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .mode-card:hover {
+            transform: translateY(-3px);
+            border-color: #C9983E;
+            box-shadow: 0 12px 26px -6px rgba(36, 60, 46, 0.13);
+        }
+        .hv-btn {
+            transition: all 0.16s ease;
+        }
+        .hv-btn:active {
+            transform: scale(0.98);
+        }
+        .flashcard-scene {
+            perspective: 1100px;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            min-height: 295px;
+            transition: transform 0.55s cubic-bezier(0.34, 1.36, 0.64, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flashcard-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 22px;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .snow-dot {
+            position: fixed;
+            top: -12px;
+            pointer-events: none;
+            z-index: 4;
+            user-select: none;
+            animation: snowFall linear infinite;
+        }
+        @keyframes snowFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.65; }
+            85% { opacity: 0.65; }
+            100% { transform: translateY(105vh) rotate(240deg); opacity: 0; }
+        }
+        .sticker-img {
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(0 6px 10px rgba(36, 60, 46, 0.16));
+            transition: transform 0.25s ease;
+        }
+        .card-corner-sticker {
+            position: absolute;
+            top: -18px;
+            right: 16px;
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 15;
+            filter: drop-shadow(0 5px 8px rgba(36, 60, 46, 0.18));
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <!-- М'ЯКИЙ НОВОРІЧНИЙ СНІГОПАД -->
+    <div aria-hidden="true">
+        <span class="snow-dot text-sm" style="left: 6%; animation-duration: 13s; animation-delay: 0s;">❄️</span>
+        <span class="snow-dot text-xs" style="left: 19%; animation-duration: 16s; animation-delay: 3s;">✨</span>
+        <span class="snow-dot text-sm" style="left: 34%; animation-duration: 14s; animation-delay: 1.5s;">❄️</span>
+        <span class="snow-dot text-xs" style="left: 52%; animation-duration: 18s; animation-delay: 5s;">❅</span>
+        <span class="snow-dot text-sm" style="left: 68%; animation-duration: 15s; animation-delay: 2s;">❄️</span>
+        <span class="snow-dot text-xs" style="left: 83%; animation-duration: 17s; animation-delay: 4s;">✨</span>
+        <span class="snow-dot text-sm" style="left: 93%; animation-duration: 14.5s; animation-delay: 6s;">❄️</span>
+    </div>
+
+    <!-- ДЕКОРАТИВНІ НОВОРІЧНІ СТІКЕРИ НА КРАЯХ ЕКРАНУ -->
+    <div aria-hidden="true" class="hidden lg:block">
+        <img data-sticker-key="santa_cat" class="sticker-img fixed left-3 top-24 w-20 h-20 object-contain z-10 -rotate-12" alt="" />
+        <img data-sticker-key="gift_box" class="sticker-img fixed right-3 top-24 w-20 h-20 object-contain z-10 rotate-12" alt="" />
+        <img data-sticker-key="tree_cat" class="sticker-img fixed left-3 bottom-20 w-24 h-24 object-contain z-10 rotate-6" alt="" />
+        <img data-sticker-key="snowman_cat" class="sticker-img fixed right-3 bottom-20 w-24 h-24 object-contain z-10 -rotate-6" alt="" />
+    </div>
+
+    <!-- ВЕРХНЯ ПАНЕЛЬ НАВІГАЦІЇ ТА ПРОГРЕСУ -->
+    <header class="sticky top-0 z-30 bg-pageBg/90 backdrop-blur-md border-b border-cardBorder">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <button id="backHomeBtn" onclick="goHome()" class="hidden hv-btn bg-cardCream hover:bg-iconBox border border-cardBorder text-forest font-bold text-xs sm:text-sm px-3.5 py-2 rounded-[14px] flex items-center gap-1.5">
+                    <span>← До меню</span>
+                </button>
+                <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+                    <img data-sticker-key="black_cat_lights" class="w-10 h-10 rounded-[12px] object-contain bg-iconBox border border-cardBorder p-0.5 shadow-2xs" alt="" />
+                    <div>
+                        <div class="text-xs sm:text-sm font-extrabold text-forest leading-tight">@hist.viktoria</div>
+                        <div class="text-[11px] font-semibold text-muted leading-tight">Тема 5 НМТ • XIV — перша пол. XVI ст.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-cardCream border border-cardBorder px-3 py-1.5 rounded-[14px] flex items-center gap-1.5 shadow-2xs">
+                    <img data-sticker-key="cocoa_cup" class="w-6 h-6 object-contain" alt="" />
+                    <span id="totalXpBadge" class="text-xs sm:text-sm font-extrabold text-forest">0 XP</span>
+                </div>
+                <div class="bg-forestBadgeBg border border-forest/15 px-3 py-1.5 rounded-[14px] flex items-center gap-1.5">
+                    <img data-sticker-key="star_cookie" class="w-6 h-6 object-contain" alt="" />
+                    <span id="rankBadge" class="text-xs font-bold text-forest">Колядник НМТ</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 relative z-10">
+
+        <!-- ЕКРАН 1: ГОЛОВНЕ МЕНЮ З 6 КАРТКАМИ -->
+        <section id="homeScreen" class="fade-in space-y-6">
+            <div class="bg-cardCream border border-cardBorder rounded-[22px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative">
+                <img data-sticker-key="red_bow" class="card-corner-sticker rotate-12" alt="" />
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-forest tracking-tight">
+                        Руські удільні князівства в складі іноземних держав
+                    </h1>
+                </div>
+                <div class="shrink-0 bg-pageBg border border-cardBorder rounded-[16px] px-4 py-3 text-center sm:text-right">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Пройдено модулів</div>
+                    <div id="completedModulesCount" class="text-lg font-extrabold text-forest mt-0.5">0 / 6</div>
+                    <button onclick="resetAllProgress()" class="text-[11px] font-semibold text-roseBadgeText hover:underline mt-1">
+                        Скинути подарунки (XP)
+                    </button>
+                </div>
+            </div>
+
+            <!-- СІТКА 6 КАРТОК -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <!-- КАРТКА 1: ЦИТАТИ ТА ДОКУМЕНТИ НМТ -->
+                <article onclick="startMode('quotes')" class="mode-card p-6 cursor-pointer flex flex-col justify-between group">
+                    <img data-sticker-key="santa_hat_man" class="card-corner-sticker -rotate-6" alt="" />
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-[14px] bg-iconBox border border-cardBorder flex items-center justify-center text-2xl shadow-2xs">
+                                📜
+                            </div>
+                            <span class="bg-roseBadgeBg text-roseBadgeText text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                                12 завдань • 🎅
+                            </span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-forest flex items-center gap-2 mb-2.5">
+                            <span>📜 Джерела та хроніки НМТ</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Уривки з уній, літописів та свідчень доби про Кревську і Городельську унії, Сині Води, похід Вітовта, Грюнвальд, Менглі-Гірея та удільні князівства.
+                        </p>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-cardBorder flex items-center justify-between text-xs sm:text-sm font-extrabold text-forest">
+                        <span>+15 XP за правильну відповідь</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </article>
+
+                <!-- КАРТКА 2: БЛІЦ: ПРАВИТЕЛІ ТА ПОСТАТІ -->
+                <article onclick="startMode('princes')" class="mode-card p-6 cursor-pointer flex flex-col justify-between group">
+                    <img data-sticker-key="santa_cat" class="card-corner-sticker rotate-6" alt="" />
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-[14px] bg-iconBox border border-cardBorder flex items-center justify-center text-2xl shadow-2xs">
+                                👑
+                            </div>
+                            <span class="bg-forestBadgeBg text-forest text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                                12 завдань • 🐱
+                            </span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-forest flex items-center gap-2 mb-2.5">
+                            <span>👑 Бліц: Князі та постаті</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Ольгерд, Ягайло, Вітовт, Свидригайло, Менглі-Гірей, Михайло Глинський, Костянтин Острозький та інші діячі доби удільних князівств.
+                        </p>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-cardBorder flex items-center justify-between text-xs sm:text-sm font-extrabold text-forest">
+                        <span>+15 XP за постать</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </article>
+
+                <!-- КАРТКА 3: КУЛЬТУРА ТА ПАМ'ЯТКИ НМТ (11 ПАМ'ЯТОК) -->
+                <article onclick="startMode('culture')" class="mode-card p-6 cursor-pointer flex flex-col justify-between group">
+                    <img data-sticker-key="holly_bow" class="card-corner-sticker -rotate-12" alt="" />
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-[14px] bg-iconBox border border-cardBorder flex items-center justify-center text-2xl shadow-2xs">
+                                🏛️
+                            </div>
+                            <span class="bg-roseBadgeBg text-roseBadgeText text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                                11 пам'яток НМТ • 🎄
+                            </span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-forest flex items-center gap-2 mb-2.5">
+                            <span>🏛️ Культура та пам'ятки НМТ</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Усі 11 пам'яток із фото та лупою: Вірменський собор у Львові (1363), Кам'янець-Подільська фортеця, Луцький замок, Генуезька фортеця у Судаку, Паланок, Хотин, Ханський палац у Бахчисараї, Сутківці, Меджибіж, ікони з Підгородців і Станилі.
+                        </p>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-cardBorder flex items-center justify-between text-xs sm:text-sm font-extrabold text-forest">
+                        <span>+20 XP за пам'ятку</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </article>
+
+                <!-- КАРТКА 4: ТЕРМІНИ, СТАНИ ТА КАРТОГРАФІЯ -->
+                <article onclick="startMode('terms')" class="mode-card p-6 cursor-pointer flex flex-col justify-between group">
+                    <img data-sticker-key="plaid_bow" class="card-corner-sticker rotate-6" alt="" />
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-[14px] bg-iconBox border border-cardBorder flex items-center justify-center text-2xl shadow-2xs">
+                                🧭
+                            </div>
+                            <span class="bg-forestBadgeBg text-forest text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                                12 завдань • 🎀
+                            </span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-forest flex items-center gap-2 mb-2.5">
+                            <span>🧭 Терміни, унії та мапа</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Удільне князівство, шляхта, панщина, фільварок, магдебурзьке право, Кревська й Городельська унії, поділ руських земель між державами.
+                        </p>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-cardBorder flex items-center justify-between text-xs sm:text-sm font-extrabold text-forest">
+                        <span>+15 XP за поняття</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </article>
+
+                <!-- КАРТКА 5: ХРОНОЛОГІЧНИЙ БАТЛ -->
+                <article onclick="startMode('chrono')" class="mode-card p-6 cursor-pointer flex flex-col justify-between group">
+                    <img data-sticker-key="tree_full" class="card-corner-sticker -rotate-6" alt="" />
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-[14px] bg-iconBox border border-cardBorder flex items-center justify-center text-2xl shadow-2xs">
+                                ⏳
+                            </div>
+                            <span class="bg-roseBadgeBg text-roseBadgeText text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                                6 раундів • ❄️
+                            </span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-forest flex items-center gap-2 mb-2.5">
+                            <span>⏳ Хронологічний батл</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Розстав події XIV — першої половини XVI ст. від найдавнішої до найпізнішої кліком по картках.
+                        </p>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-cardBorder flex items-center justify-between text-xs sm:text-sm font-extrabold text-forest">
+                        <span>+30 XP за раунд</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </article>
+
+                <!-- КАРТКА 6: ФЛЕШ-КАРТКИ ПАМ'ЯТІ -->
+                <article onclick="startMode('flashcards')" class="mode-card p-6 cursor-pointer flex flex-col justify-between group">
+                    <img data-sticker-key="gift_box" class="card-corner-sticker rotate-12" alt="" />
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-[14px] bg-iconBox border border-cardBorder flex items-center justify-center text-2xl shadow-2xs">
+                                🗂️
+                            </div>
+                            <span class="bg-forestBadgeBg text-forest text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+                                23 картки • ☕
+                            </span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-forest flex items-center gap-2 mb-2.5">
+                            <span>🗂️ Флеш-картки пам'яті</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Двосторонні картки (1 подія або об'єкт на картку) з фільтрами (Дати, Князі, Культура, Терміни) для швидкого повторення перед тестом.
+                        </p>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-cardBorder flex items-center justify-between text-xs sm:text-sm font-extrabold text-forest">
+                        <span>+10 XP за нову картку</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Відкрити колоду →</span>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ЕКРАН 2: РОБОЧА ЗОНА РЕЖИМІВ -->
+        <section id="workspaceScreen" class="hidden fade-in space-y-5">
+            <div class="bg-cardCream border border-cardBorder rounded-[20px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="modeHeaderIcon" class="w-11 h-11 rounded-[14px] bg-iconBox border border-cardBorder flex items-center justify-center text-xl">
+                        📜
+                    </div>
+                    <div>
+                        <h2 id="modeHeaderTitle" class="text-base sm:text-lg font-extrabold text-forest">Джерела та хроніки НМТ</h2>
+                        <p id="modeHeaderSubtitle" class="text-xs text-muted">Завдання 1 з 12</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <span id="sessionXpBadge" class="bg-goldSoft text-ink text-xs font-extrabold px-3 py-1.5 rounded-full">
+                        За сесію: +0 XP
+                    </span>
+                    <button onclick="goHome()" class="hv-btn bg-iconBox hover:bg-cardBorder text-forest text-xs font-bold px-3.5 py-2 rounded-[12px]">
+                        Завершити
+                    </button>
+                </div>
+            </div>
+
+            <div class="w-full h-2.5 bg-cardBorder rounded-full overflow-hidden">
+                <div id="modeProgressBar" class="h-full bg-forest rounded-full transition-all duration-300" style="width: 5%"></div>
+            </div>
+
+            <div id="modeContentArea"></div>
+        </section>
+
+        <!-- ЕКРАН 3: ПІДСУМКИ МОДУЛЯ -->
+        <section id="summaryScreen" class="hidden fade-in">
+            <div class="bg-cardCream border border-cardBorder rounded-[24px] p-6 sm:p-8 max-w-2xl mx-auto text-center space-y-5 relative">
+                <img data-sticker-key="snowman_cat" class="card-corner-sticker rotate-6 w-16 h-16 -top-5" alt="" />
+                <div id="summaryEmoji" class="w-16 h-16 mx-auto rounded-[18px] bg-iconBox border border-cardBorder flex items-center justify-center text-3xl">
+                    🎄
+                </div>
+                <div>
+                    <span class="bg-forestBadgeBg text-forest text-xs font-extrabold px-3.5 py-1 rounded-full">
+                        Модуль завершено!
+                    </span>
+                    <h2 id="summaryTitle" class="text-xl sm:text-2xl font-extrabold text-forest mt-2">
+                        Чудовий зимовий забіг у Темі 5!
+                    </h2>
+                    <div id="summaryMeme" class="mt-3 bg-pageBg border border-cardBorder rounded-[16px] px-4 py-3 text-xs sm:text-sm font-semibold text-ink">
+                        Підсумок проходження модуля з Теми 5 НМТ.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-pageBg border border-cardBorder rounded-[16px] p-3.5">
+                        <div class="text-[11px] font-bold text-muted uppercase">Правильно</div>
+                        <div id="summaryCorrect" class="text-lg sm:text-xl font-extrabold text-forest mt-0.5">0 / 0</div>
+                    </div>
+                    <div class="bg-pageBg border border-cardBorder rounded-[16px] p-3.5">
+                        <div class="text-[11px] font-bold text-muted uppercase">Подарунки</div>
+                        <div id="summaryXp" class="text-lg sm:text-xl font-extrabold text-goldAccent mt-0.5">+0 XP</div>
+                    </div>
+                    <div class="bg-pageBg border border-cardBorder rounded-[16px] p-3.5">
+                        <div class="text-[11px] font-bold text-muted uppercase">Рівень НМТ</div>
+                        <div id="summaryPercent" class="text-lg sm:text-xl font-extrabold text-forest mt-0.5">0%</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button id="restartModuleBtn" class="hv-btn bg-forest hover:bg-forestDark text-cardCream font-bold text-xs sm:text-sm px-5 py-3 rounded-[14px]">
+                        Пройти ще раз ↻
+                    </button>
+                    <button onclick="goHome()" class="hv-btn bg-iconBox hover:bg-cardBorder text-forest font-bold text-xs sm:text-sm px-5 py-3 rounded-[14px]">
+                        До всіх 6 режимів →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- МОДАЛЬНЕ ВІКНО ЗБІЛЬШЕННЯ ПАМ'ЯТКИ КУЛЬТУРИ -->
+    <div id="zoomModal" class="hidden fixed inset-0 z-50 bg-forestDark/80 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeZoomModal()">
+        <div class="bg-cardCream border border-cardBorder rounded-[24px] max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="zoomModalTitle" class="text-base sm:text-lg font-extrabold text-forest">Пам'ятка культури</h3>
+                <button onclick="closeZoomModal()" class="hv-btn w-9 h-9 rounded-[12px] bg-iconBox hover:bg-cardBorder text-forest font-extrabold flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+            <div id="zoomModalBody" class="bg-pageBg border border-cardBorder rounded-[18px] p-4 flex flex-col items-center justify-center space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ФУТЕР -->
+    <footer class="border-t border-cardBorder py-4 text-center text-xs text-muted">
+        Новорічний тренажер НМТ • <strong class="text-forest">@hist.viktoria</strong> • Тема 5: Руські удільні князівства в складі іноземних держав
+    </footer>
+
+    <script>
+        /* =========================================================================
+           НАДІЙНИЙ ГЕНЕРАТОР НОВОРІЧНИХ СТІКЕРІВ НА HTML5 CANVAS
+           ========================================================================= */
+        const STICKER_DATA_URLS = {};
+
+        function buildStickerCanvas(drawFn) {
+            const canvas = document.createElement("canvas");
+            canvas.width = 180;
+            canvas.height = 180;
+            const ctx = canvas.getContext("2d");
+
+            const tempCanvas = document.createElement("canvas");
+            tempCanvas.width = 180;
+            tempCanvas.height = 180;
+            const tctx = tempCanvas.getContext("2d");
+            drawFn(tctx);
+
+            ctx.save();
+            ctx.filter = "drop-shadow(0px 0px 4px #FAF9F4) drop-shadow(0px 0px 4px #FAF9F4) drop-shadow(0px 0px 3px #FFFFFF)";
+            for (let i = 0; i < 4; i++) {
+                ctx.drawImage(tempCanvas, 0, 0);
+            }
+            ctx.restore();
+
+            ctx.drawImage(tempCanvas, 0, 0);
+            return canvas.toDataURL("image/png");
+        }
+
+        function generateAllStickers() {
+            STICKER_DATA_URLS.santa_cat = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#9E9B95";
+                ctx.beginPath(); ctx.ellipse(90, 108, 42, 37, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#1E2421";
+                ctx.beginPath(); ctx.arc(75, 104, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(105, 104, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath(); ctx.arc(73, 102, 2.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(103, 102, 2.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#E07A88";
+                ctx.beginPath(); ctx.moveTo(90, 111); ctx.lineTo(84, 117); ctx.lineTo(96, 117); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = "#1E2421"; ctx.lineWidth = 3; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.arc(84, 121, 6, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+                ctx.beginPath(); ctx.arc(96, 121, 6, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.moveTo(52, 82); ctx.lineTo(92, 30); ctx.lineTo(132, 78); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath(); ctx.roundRect(48, 74, 84, 16, 8); ctx.fill();
+                ctx.beginPath(); ctx.arc(134, 78, 11, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.gift_box = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.roundRect(40, 72, 100, 82, 12); ctx.fill();
+                ctx.fillStyle = "#E03846";
+                ctx.beginPath(); ctx.roundRect(34, 56, 112, 24, 9); ctx.fill();
+                ctx.fillStyle = "#E3B341";
+                ctx.fillRect(83, 56, 14, 98);
+                ctx.fillRect(34, 62, 112, 12);
+                ctx.fillStyle = "#F2C94C";
+                ctx.beginPath();
+                ctx.ellipse(72, 46, 22, 12, -0.35, 0, Math.PI * 2);
+                ctx.ellipse(108, 46, 22, 12, 0.35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#D89B2B";
+                ctx.beginPath(); ctx.arc(90, 52, 9, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.star_cookie = buildStickerCanvas((ctx) => {
+                const cx = 90, cy = 90, spikes = 5, outerR = 66, innerR = 30;
+                ctx.fillStyle = "#D8A35D";
+                ctx.beginPath();
+                for (let i = 0; i < spikes * 2; i++) {
+                    const r = i % 2 === 0 ? outerR : innerR;
+                    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+                    const x = cx + Math.cos(angle) * r;
+                    const y = cy + Math.sin(angle) * r;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = "#5E3A18";
+                ctx.beginPath(); ctx.arc(78, 84, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(102, 86, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(90, 102, 3.5, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.cocoa_cup = buildStickerCanvas((ctx) => {
+                ctx.strokeStyle = "#C92A37"; ctx.lineWidth = 10;
+                ctx.beginPath(); ctx.arc(124, 110, 18, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.roundRect(42, 74, 82, 74, [6, 6, 28, 28]); ctx.fill();
+                ctx.fillStyle = "#FFF7E8";
+                [[56, 98], [76, 104], [98, 98], [66, 124], [88, 126], [108, 120]].forEach(([x, y]) => {
+                    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.fillStyle = "#583123";
+                ctx.beginPath(); ctx.ellipse(83, 74, 41, 10, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath(); ctx.roundRect(56, 54, 22, 18, 5); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(82, 50, 22, 18, 5); ctx.fill();
+                ctx.strokeStyle = "#E03846"; ctx.lineWidth = 8; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(104, 68); ctx.lineTo(124, 28); ctx.stroke();
+                ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 3.5; ctx.setLineDash([5, 5]);
+                ctx.beginPath(); ctx.moveTo(104, 68); ctx.lineTo(124, 28); ctx.stroke();
+                ctx.setLineDash([]);
+            });
+
+            STICKER_DATA_URLS.santa_hat_man = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#F3C6A5";
+                ctx.beginPath(); ctx.arc(90, 92, 26, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#1E2421";
+                ctx.fillRect(68, 84, 18, 11); ctx.fillRect(94, 84, 18, 11); ctx.fillRect(86, 87, 8, 4);
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath();
+                ctx.arc(72, 112, 16, 0, Math.PI * 2);
+                ctx.arc(90, 118, 18, 0, Math.PI * 2);
+                ctx.arc(108, 112, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.roundRect(46, 126, 88, 34, 12); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(52, 70); ctx.lineTo(90, 24); ctx.lineTo(132, 68); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath(); ctx.roundRect(48, 63, 84, 14, 7); ctx.fill();
+                ctx.beginPath(); ctx.arc(134, 68, 10, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.tree_cat = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#6E472B";
+                ctx.fillRect(78, 138, 24, 22);
+                ctx.fillStyle = "#265C3B";
+                [[90, 24, 46, 84], [90, 52, 36, 112], [90, 82, 26, 140]].forEach(([x, topY, halfW, botY]) => {
+                    ctx.beginPath(); ctx.moveTo(x, topY); ctx.lineTo(x - halfW, botY); ctx.lineTo(x + halfW, botY); ctx.closePath(); ctx.fill();
+                });
+                ctx.fillStyle = "#D9BC98";
+                ctx.beginPath(); ctx.arc(90, 104, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#1E2421";
+                ctx.beginPath(); ctx.arc(82, 102, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(98, 102, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#E03846"; ctx.beginPath(); ctx.arc(64, 72, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#F2C94C"; ctx.beginPath(); ctx.arc(118, 100, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(90, 18, 11, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.black_cat_lights = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#23282D";
+                ctx.beginPath(); ctx.moveTo(64, 68); ctx.lineTo(54, 34); ctx.lineTo(80, 56); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(116, 68); ctx.lineTo(126, 34); ctx.lineTo(100, 56); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(90, 104, 34, 46, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.moveTo(62, 62); ctx.lineTo(86, 30); ctx.lineTo(114, 60); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath(); ctx.roundRect(60, 56, 56, 10, 5); ctx.fill();
+                ctx.fillStyle = "#F2C94C";
+                ctx.beginPath(); ctx.arc(77, 82, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(103, 82, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#1E2421";
+                ctx.beginPath(); ctx.arc(77, 82, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(103, 82, 2.5, 0, Math.PI * 2); ctx.fill();
+                const bulbs = [[64, 102, "#FF595E"], [90, 108, "#FFCA3A"], [116, 102, "#8AC926"], [72, 126, "#1982C4"], [106, 126, "#FF595E"]];
+                bulbs.forEach(([x, y, c]) => {
+                    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
+                });
+            });
+
+            STICKER_DATA_URLS.holly_bow = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#265C3B";
+                ctx.beginPath(); ctx.ellipse(62, 86, 30, 14, -0.35, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(118, 86, 30, 14, 0.35, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.moveTo(84, 92); ctx.lineTo(44, 142); ctx.lineTo(60, 152); ctx.lineTo(90, 104); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(96, 92); ctx.lineTo(136, 142); ctx.lineTo(120, 152); ctx.lineTo(90, 104); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#E03846";
+                ctx.beginPath(); ctx.ellipse(68, 82, 24, 15, -0.25, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(112, 82, 24, 15, 0.25, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#B51D2B";
+                ctx.beginPath(); ctx.roundRect(79, 72, 22, 22, 6); ctx.fill();
+                ctx.fillStyle = "#E03846";
+                ctx.beginPath(); ctx.arc(85, 104, 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(95, 104, 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(90, 111, 5.5, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.tree_full = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#6E472B";
+                ctx.fillRect(78, 140, 24, 22);
+                ctx.fillStyle = "#225837";
+                [[90, 24, 44, 82], [90, 52, 54, 112], [90, 82, 64, 142]].forEach(([x, topY, halfW, botY]) => {
+                    ctx.beginPath(); ctx.moveTo(x, topY); ctx.lineTo(x - halfW, botY); ctx.lineTo(x + halfW, botY); ctx.closePath(); ctx.fill();
+                });
+                const ornaments = [[74, 70, "#E03846"], [106, 68, "#F2C94C"], [62, 102, "#F2C94C"], [92, 98, "#E03846"], [118, 104, "#E03846"], [54, 130, "#E03846"], [86, 128, "#F2C94C"], [116, 130, "#F2C94C"]];
+                ornaments.forEach(([x, y, c]) => {
+                    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.fillStyle = "#F2C94C";
+                ctx.beginPath(); ctx.arc(90, 18, 10, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.snowman_cat = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#F4F2EC";
+                ctx.beginPath(); ctx.arc(90, 124, 38, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#212D26";
+                ctx.beginPath(); ctx.arc(90, 104, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(90, 122, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(90, 140, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#6E472B"; ctx.lineWidth = 5; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(54, 118); ctx.lineTo(30, 104); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(126, 118); ctx.lineTo(150, 104); ctx.stroke();
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.roundRect(58, 86, 64, 13, 6.5); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(98, 94, 14, 28, 6); ctx.fill();
+                ctx.fillStyle = "#D9BC98";
+                ctx.beginPath(); ctx.arc(90, 70, 26, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#1E2421";
+                ctx.beginPath(); ctx.arc(81, 69, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(99, 69, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#77B236";
+                ctx.beginPath(); ctx.moveTo(58, 54); ctx.quadraticCurveTo(90, 18, 122, 54); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#8CC63F";
+                ctx.beginPath(); ctx.roundRect(56, 48, 68, 10, 5); ctx.fill();
+                ctx.beginPath(); ctx.arc(90, 22, 9.5, 0, Math.PI * 2); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.red_bow = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#C92A37";
+                ctx.beginPath(); ctx.ellipse(64, 80, 32, 18, -0.45, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(116, 80, 32, 18, 0.45, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#A81F2B";
+                ctx.beginPath(); ctx.moveTo(84, 88); ctx.lineTo(40, 144); ctx.lineTo(58, 154); ctx.lineTo(90, 98); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(96, 88); ctx.lineTo(140, 144); ctx.lineTo(122, 154); ctx.lineTo(90, 98); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#E03846";
+                ctx.beginPath(); ctx.roundRect(78, 70, 24, 24, 7); ctx.fill();
+            });
+
+            STICKER_DATA_URLS.plaid_bow = buildStickerCanvas((ctx) => {
+                ctx.fillStyle = "#B82935";
+                ctx.beginPath(); ctx.ellipse(64, 78, 32, 18, -0.45, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(116, 78, 32, 18, 0.45, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#28593B"; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(36, 72); ctx.lineTo(144, 72); ctx.stroke();
+                ctx.strokeStyle = "#E3B341"; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(36, 84); ctx.lineTo(144, 84); ctx.stroke();
+                ctx.fillStyle = "#9E202B";
+                ctx.beginPath(); ctx.moveTo(84, 88); ctx.lineTo(40, 144); ctx.lineTo(58, 154); ctx.lineTo(90, 98); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(96, 88); ctx.lineTo(140, 144); ctx.lineTo(122, 154); ctx.lineTo(90, 98); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#28593B";
+                ctx.beginPath(); ctx.roundRect(78, 69, 24, 24, 6); ctx.fill();
+            });
+        }
+
+        function applyStickerUrlsToDom() {
+            if (!Object.keys(STICKER_DATA_URLS).length) {
+                generateAllStickers();
+            }
+            document.querySelectorAll("img[data-sticker-key]").forEach(img => {
+                const key = img.dataset.stickerKey;
+                if (STICKER_DATA_URLS[key]) {
+                    img.src = STICKER_DATA_URLS[key];
+                }
+            });
+        }
+
+        /* =========================================================================
+           1. ДАНІ РЕЖИМУ 1: ДЖЕРЕЛА ТА ХРОНІКИ НМТ (12 ЗАВДАНЬ)
+           ========================================================================= */
+        const QUOTES_DATA = [
+            {
+                quote: "«...Обіцяє ж сам князь Ягайло землі свої Литву і Русь навіки до Корони Польського королівства приєднати...»",
+                question: "Який історичний документ проілюстровано цим уривком (1385 р.)?",
+                options: [
+                    "Кревську унію між Польщею та Великим князівством Литовським",
+                    "Городельську унію між польською та литовською шляхтою",
+                    "Люблінську унію про утворення Речі Посполитої",
+                    "Спішську угоду між Польщею та Угорщиною"
+                ],
+                correct: 0,
+                explanation: "У 1385 р. у Креві було укладено Кревську унію: великий князь литовський Ягайло погодився охреститися за католицьким обрядом, одружитися з польською королевою Ядвігою та «навіки приєднати» землі Литви і Русі до Польщі."
+            },
+            {
+                quote: "«...Подоляни ж, не маючи сили протистояти, піддалися великому князю литовському Ольгерду на берегах Синіх Вод...»",
+                question: "Яке значення мала битва на Синіх Водах (1362 р.) для українських земель?",
+                options: [
+                    "Послабила золотоординське панування та сприяла входженню значної частини українських земель (зокрема Поділля, Київщини) до складу ВКЛ",
+                    "Остаточно ліквідувала Кримське ханство",
+                    "Призвела до приєднання Галичини до Московського царства",
+                    "Завершила ліквідацію всіх удільних князівств у складі ВКЛ"
+                ],
+                correct: 0,
+                explanation: "У 1362 р. на річці Сині Води великий князь литовський Ольгерд розбив ординські війська, що відкрило шлях для входження Поділля та інших руських земель до Великого князівства Литовського."
+            },
+            {
+                quote: "«...І зійшлися сили великі — короля Владислава і Вітовта проти магістра Прусського Ульріха фон Юнгінгена...»",
+                question: "Про яку битву 1410 року йдеться в цьому уривку?",
+                options: [
+                    "Грюнвальдську битву проти Тевтонського ордену",
+                    "Битву на річці Ворсклі проти Золотої Орди",
+                    "Битву під Оршею проти московського війська",
+                    "Битву під Синіми Водами"
+                ],
+                correct: 0,
+                explanation: "У липні 1410 р. об'єднані сили Польщі, ВКЛ, руських, литовських і татарських загонів розгромили Тевтонський орден у Грюнвальдській битві."
+            },
+            {
+                quote: "«...Великий князь Вітовт і король Владислав ухвалили, щоб пани і шляхта литовська та руська католицького визнання користувалися тими ж гербами і привілеями, що й шляхта польська...»",
+                question: "Який акт 1413 року зафіксував ці умови?",
+                options: [
+                    "Городельську унію",
+                    "Кревську унію",
+                    "Віленсько-Радомську унію",
+                    "Берестейську унію"
+                ],
+                correct: 0,
+                explanation: "Городельська унія (1413 р.) зберігала державну окремішність ВКЛ, але надавала привілеї та герби лише частині литовсько-руської знаті католицького віросповідання, що поглиблювало нерівність."
+            },
+            {
+                quote: "«...Пішов князь Вітовт на татар із великим військом і хан Тохтамиш був із ним, але зазнав тяжкої поразки від еміра Тимура Кутлуга...»",
+                question: "Про яку подію 1399 року йдеться в уривку?",
+                options: [
+                    "Поразку війська князя Вітовта від ординців на річці Ворсклі",
+                    "Оборону Луцька від військ хана Менглі-Гірея",
+                    "Похід князя Ольгерда на Сині Води",
+                    "Повстання під проводом Михайла Глинського"
+                ],
+                correct: 0,
+                explanation: "У 1399 р. на річці Ворсклі велике військо Вітовта зазнало поразки від золотоординських сил; це змусило Вітовта шукати порозуміння з Ягайлом і відкласти плани східної експансії."
+            },
+            {
+                quote: "«...Того ж року князь Свидригайло піднявся проти Ягайла і Вітовта, спираючись на руських князів та православну знать...»",
+                question: "Якою була головна причина боротьби Свидригайла у 1430-х рр.?",
+                options: [
+                    "Прагнення зберегти самостійність ВКЛ і права руських удільних князівств та православної знаті проти польського домінування",
+                    "Бажання передати Волинь і Київщину Кримському ханству",
+                    "Вимога скасувати всі привілеї шляхти на користь ординських баскаків",
+                    "Намір перенести столицю ВКЛ до Кракова"
+                ],
+                correct: 0,
+                explanation: "У 1430–1432 рр. Свидригайло спирався на русько-литовську знать, яка виступала проти посилення залежності від Польщі після смерті Вітовта."
+            },
+            {
+                quote: "«...Ліквідовано було Київське удільне князівство і поставлено воєводу замість князя...»",
+                question: "Яке значення мала ліквідація удільних князівств у складі ВКЛ у XV ст. (зокрема Київського у 1471 р.)?",
+                options: [
+                    "Посилювала централізацію держави та обмежувала автономію руських земель, перетворюючи їх на звичайні провінції-воєводства",
+                    "Відновила незалежну монархію Рюриковичів у Києві",
+                    "Передала Київ під пряме управління Папи Римського",
+                    "Призвела до негайного скасування кріпацтва в усіх селах"
+                ],
+                correct: 0,
+                explanation: "Після смерті київського князя Семена Олельковича (1470 р.) у 1471 р. Київське удільне князівство було перетворено на воєводство (першим воєводою став Мартин Гаштольд), раніше було ліквідовано й Волинське удільне князівство."
+            },
+            {
+                quote: "«...Хан кримський Менглі-Гірей уклав союз із московським князем і вчинив спустошливий набіг на Київ та інші землі...»",
+                question: "Яким був статус Кримського ханства з 1478 року?",
+                options: [
+                    "Стало васалом Османської імперії",
+                    "Увійшло до складу Великого князівства Литовського як воєводство",
+                    "Перетворилося на козацьку республіку",
+                    "Стало частиною Угорського королівства"
+                ],
+                correct: 0,
+                explanation: "У 1478 р. Кримське ханство потрапило у васальну залежність від Османської імперії, а його хани (зокрема Менглі-Гірей) стали активними учасниками політичної боротьби та спустошливих набігів на українські землі."
+            },
+            {
+                quote: "«...Князь Михайло Глинський, не задоволений утисками і зневагою з боку литовських панів, підняв збройний виступ...»",
+                question: "Якою була доля повстання Михайла Глинського (1508 р.)?",
+                options: [
+                    "Зазнало поразки, а сам Глинський перейшов на службу до московського великого князя Василія III",
+                    "Призвело до проголошення незалежного Сіверського королівства",
+                    "Завершилося підписанням Кревської унії",
+                    "Звільнило Подніпров'я від османсько-татарських набігів"
+                ],
+                correct: 0,
+                explanation: "У 1508 р. впливовий князь Михайло Глинський підняв антиурядове повстання у ВКЛ, але після поразки втік до Москви, що загострило литовсько-московське протистояння."
+            },
+            {
+                quote: "«...Під проводом князя Костянтина Острозького війська розбили значно чисельніше московське військо на річці Кропивні поблизу Орші...»",
+                question: "Яке значення мала битва під Оршею (1514 р.)?",
+                options: [
+                    "Зупинила подальше просування московських військ углиб земель ВКЛ та уславила полководницький талант Костянтина Острозького",
+                    "Означала остаточну ліквідацію Великого князівства Литовського",
+                    "Призвела до приєднання Закарпаття до Молдавії",
+                    "Завершила існування Кримського ханства"
+                ],
+                correct: 0,
+                explanation: "8 вересня 1514 р. війська під командуванням великого гетьмана литовського Костянтина Острозького здобули гучну перемогу над московським військом під Оршею."
+            },
+            {
+                quote: "«...Населення прикордоння шукало захисту і волі серед порогів Дніпра, де формувалося нове суспільство...»",
+                question: "Яке історичне явище починає активно формуватися на українських землях наприкінці XV — у першій половині XVI ст. на тлі татарських набігів і посилення феодального гніту?",
+                options: [
+                    "Українське козацтво",
+                    "Гайдамацький рух XVIII ст.",
+                    "Опришківський рух під проводом Олекси Довбуша",
+                    "Магдебурзьке міське самоврядування"
+                ],
+                correct: 0,
+                explanation: "Перші достовірні згадки про українських козаків у писемних джерелах датуються кінцем XV ст. (зокрема 1489 р. та 1492 р.)."
+            },
+            {
+                quote: "«...У першій половині XVI ст. селяни дедалі частіше прив'язувалися до землі та змушені були відбувати відробіткову ренту на панському господарстві...»",
+                question: "Які два взаємопов'язані соціально-економічні явища описано в цьому уривку?",
+                options: [
+                    "Закріпачення селян і поширення панщини та фільваркового господарства",
+                    "Ліквідація великого землеволодіння та перехід до фермерства",
+                    "Заміна всіх податків на натуральний обмін із половцями",
+                    "Повне звільнення міщан від будь-яких повинностей"
+                ],
+                correct: 0,
+                explanation: "У XV — першій половині XVI ст. зростання попиту на зерно в Європі сприяло розвитку фільварків і посиленню панщини, що вело до закріпачення селян."
+            }
+        ];
+
+        /* =========================================================================
+           2. ДАНІ РЕЖИМУ 2: БЛІЦ: КНЯЗІ ТА ПОСТАТІ ТЕМИ 5 (12 ЗАВДАНЬ)
+           ========================================================================= */
+        const PRINCES_DATA = [
+            {
+                question: "Хто з правителів Великого князівства Литовського у середині XIV ст. розбив ординців на Синіх Водах і приєднав значну частину українських земель?",
+                options: ["Князь Ольгерд", "Князь Свидригайло", "Король Сигізмунд I", "Хан Тохтамиш"],
+                correct: 0,
+                explanation: "У 1362 р. великий князь литовський Ольгерд переміг на Синіх Водах, після чого до ВКЛ увійшли Поділля, Київщина, Сіверщина та Волинь."
+            },
+            {
+                question: "Який правитель уклав Кревську унію 1385 року?",
+                options: ["Ягайло", "Ольгерд", "Михайло Глинський", "Костянтин Острозький"],
+                correct: 0,
+                explanation: "Саме Ягайло у 1385 р. підписав Кревську унію, ставши польським королем (Владиславом II)."
+            },
+            {
+                question: "Хто проводив політику централізації Великого князівства Литовського наприкінці XIV — у першій третині XV ст. та очолював війська під Ворсклою і Грюнвальдом?",
+                options: ["Вітовт", "Свидригайло", "Менглі-Гірей", "Ян Длугош"],
+                correct: 0,
+                explanation: "Вітовт (правив у ВКЛ з 1392 по 1430 р.) зміцнював великокнязівську владу, обмежував удільних князів і брав ключову участь у Грюнвальдській битві 1410 р."
+            },
+            {
+                question: "Хто очолив опозицію русько-литовської знаті проти польського панування після смерті Вітовта у 1430-х рр.?",
+                options: ["Свидригайло", "Ядвіга", "Батий", "Володислав Локетек"],
+                correct: 0,
+                explanation: "Свидригайло спирався на руських удільних князів і православну знать, відстоюючи незалежність ВКЛ."
+            },
+            {
+                question: "Хто з кримських ханів у кінці XV — на початку XVI ст. активно співпрацював із Москвою та здійснював руйнівні набіги на українські землі?",
+                options: ["Менглі-Гірей", "Тохтамиш", "Мамай", "Крим-Гірей"],
+                correct: 0,
+                explanation: "Хан Менглі-Гірей (особливо після встановлення османського васалітету над Кримським ханством у 1478 р.) здійснював масштабні походи на українські землі, зокрема спустошив Київ у 1482 р."
+            },
+            {
+                question: "Хто очолив антиурядове повстання 1508 року у Великому князівстві Литовському?",
+                options: ["Михайло Глинський", "Роман Мстиславович", "Іван Виговський", "Петро Могила"],
+                correct: 0,
+                explanation: "Князь Михайло Глинський у 1508 р. підняв повстання проти великокнязівської адміністрації та литовських панів."
+            },
+            {
+                question: "Хто з видатних полководців і меценатів очолював переможне військо під Оршею у 1514 році?",
+                options: ["Костянтин Острозький", "Юрій II Болеслав", "Лев Данилович", "Володислав Кормильчич"],
+                correct: 0,
+                explanation: "Князь Костянтин Острозький був одним із найвидатніших полководців доби у ВКЛ, здобув перемогу під Оршею (1514 р.) та активно опікувався православною церквою."
+            },
+            {
+                question: "Яка держава у XIV–XV ст. утримувала під своєю владою Галичину та частину Західного Поділля?",
+                options: ["Польське королівство", "Кримське ханство", "Московське царство", "Тевтонський орден"],
+                correct: 0,
+                explanation: "Галичина з середини XIV ст. увійшла до складу Польського королівства (згодом на ній було утворено Руське воєводство)."
+            },
+            {
+                question: "У складі якої держави перебувала значна частина Буковини у XIV — першій половині XVI ст.?",
+                options: ["Молдавського князівства", "Великого князівства Литовського", "Угорського королівства", "Золотої Орди"],
+                correct: 0,
+                explanation: "Північна Буковина у цей період входила до складу Молдавського князівства."
+            },
+            {
+                question: "У складі якої держави перебувало Закарпаття у XIV — першій половині XVI ст.?",
+                options: ["Угорського королівства", "Московського царства", "Кримського ханства", "Новгородської республіки"],
+                correct: 0,
+                explanation: "Закарпаття входило до складу Угорського королівства."
+            },
+            {
+                question: "Яка держава утворилася в середині XV ст. у Криму та Причорномор'ї і стала важливим чинником історії українських земель?",
+                options: ["Кримське ханство", "Галицько-Волинське королівство", "Київська держава", "Сіверський каганат"],
+                correct: 0,
+                explanation: "Кримське ханство сформувалося в середині XV ст. внаслідок розпаду Золотої Орди, а з 1478 р. стало васалом Османської імперії."
+            },
+            {
+                question: "Якою була головна особливість становища українських земель у складі ВКЛ у другій половині XIV — першій половині XV ст. порівняно з пізнішим періодом?",
+                options: [
+                    "Зберігалися значна автономія, удільні князівства, давньоруське право («Руська правда») та державна мова діловодства (руська/староукраїнська)",
+                    "Повна ліквідація всіх українських міст і заборона православної віри",
+                    "Пряме підпорядкування всіх селян султану Османської імперії",
+                    "Перетворення всіх земель на єдину польську провінцію вже у 1362 році"
+                ],
+                correct: 0,
+                explanation: "На початковому етапі входження до ВКЛ руські землі зберігали чимало традицій та удільну систему, які поступово обмежувалися з посиленням централізації та унійних зв'язків із Польщею."
+            }
+        ];
+
+        /* =========================================================================
+           3. ДАНІ РЕЖИМУ 3: КУЛЬТУРА ТА ПАМ'ЯТКИ НМТ (11 ПАМ'ЯТОК З ТОЧНИМИ ФОТО)
+           ========================================================================= */
+        const CULTURE_DATA = [
+            {
+                id: "armenian_cathedral_lviv",
+                name: "Вірменський кафедральний собор Успіння Богородиці у Львові (1363)",
+                title: "Архітектура Львова • 1363 р.",
+                wikiQueries: [
+                    "Файл:Львів Вірменський собор.jpg",
+                    "Armenian Cathedral of Lviv courtyard"
+                ],
+                photoUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/1/1d/%D0%9B%D1%8C%D0%B2%D1%96%D0%B2_%D0%92%D1%96%D1%80%D0%BC%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Armenian_Cathedral_in_Lviv.jpg/960px-Armenian_Cathedral_in_Lviv.jpg"
+                ],
+                markers: ["1363 р.", "м. Львів", "Вірменська громада", "Поєднання вірменських, готичних і давньоруських рис"],
+                description: "Вірменський кафедральний собор Успіння Богородиці у Львові (1363 р.) — визначна культова пам'ятка Львова, де поєднуються вірменські, готичні й давньоруські традиції."
+            },
+            {
+                id: "kamianets_fortress",
+                name: "Кам’янець-Подільська фортеця (XIV-XVI ст.)",
+                title: "Фортифікація Поділля • XIV–XVI ст.",
+                wikiQueries: [
+                    "Kamianets-Podilskyi Castle",
+                    "Кам'янець-Подільська фортеця"
+                ],
+                photoUrls: [
+                    "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Zamek_w_Kamie%C5%84cu_Podolskim_2019.jpg/1280px-Zamek_w_Kamie%C5%84cu_Podolskim_2019.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Kamianets-Podilskyi_Castle_01.jpg/960px-Kamianets-Podilskyi_Castle_01.jpg"
+                ],
+                markers: ["XIV–XVI ст.", "Поділля", "Кам'янець-Подільський", "Башти та каньйон річки Смотрич"],
+                description: "Кам’янець-Подільська фортеця (XIV–XVI ст.) — потужний оборонний комплекс на Поділлі з численними баштами й мурами."
+            },
+            {
+                id: "lutsk_castle",
+                name: "Луцький замок (друга пол. XIV ст.)",
+                title: "Фортифікація Волині • Друга пол. XIV ст.",
+                wikiQueries: [
+                    "Lutsk castle tower",
+                    "Луцький замок"
+                ],
+                photoUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/2/22/Lutsk_castle_tower.jpg",
+                    "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Lutsk_castle_tower.jpg/640px-Lutsk_castle_tower.jpg"
+                ],
+                markers: ["Друга пол. XIV ст.", "м. Луцьк", "Князь Любарт", "В'їзна вежа та цегляні мури"],
+                description: "Луцький замок (Верхній замок / замок Любарта, друга половина XIV ст.) — головна оборонна твердиня Волині."
+            },
+            {
+                id: "sudak_fortress",
+                name: "Генуезька фортеця у Судаку (1371-1469)",
+                title: "Фортифікація Криму • 1371–1469 рр.",
+                wikiQueries: [
+                    "Genoese fortress Sudak",
+                    "Генуезька фортеця Судак"
+                ],
+                photoUrls: [
+                    "https://navsi100.travel/13971/genuezskaya-krepost-v-sudake.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Sudak_fortress_01.jpg/960px-Sudak_fortress_01.jpg"
+                ],
+                markers: ["1371–1469 рр.", "м. Судак", "Кримське узбережжя", "Укріплення на Кріпосній горі"],
+                description: "Генуезька фортеця у Судаку (1371–1469 рр.) — укріплення на Кріпосній горі в Криму, створене генуезцями для контролю морської торгівлі."
+            },
+            {
+                id: "palanok_castle",
+                name: "Замок Паланок у Мукачеве (Закарпаття)",
+                title: "Фортифікація Закарпаття • XIV–XVI ст.",
+                wikiQueries: [
+                    "Palanok Castle Mukachevo",
+                    "Замок Паланок Мукачево"
+                ],
+                photoUrls: [
+                    "https://inside-ua.com/files/originals/zamok-palanok-1.webp",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Palanok_Castle_Mukachevo_01.jpg/960px-Palanok_Castle_Mukachevo_01.jpg"
+                ],
+                markers: ["Закарпаття", "м. Мукачево", "Князь Федір Коріятович", "Яруси замку на вулканічній горі"],
+                description: "Замок Паланок у Мукачеве — багатоярусний замок на високій вулканічній горі в Закарпатті."
+            },
+            {
+                id: "khotyn_fortress",
+                name: "Хотинська фортеця",
+                title: "Фортифікація на Дністрі • XIV–XVI ст.",
+                wikiQueries: [
+                    "Khotyn Fortress",
+                    "Хотинська фортеця"
+                ],
+                photoUrls: [
+                    "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/73-250-0001_Khotyn_Fortress_RB_18.jpg/1280px-73-250-0001_Khotyn_Fortress_RB_18.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Khotyn_Fortress_01.jpg/960px-Khotyn_Fortress_01.jpg"
+                ],
+                markers: ["м. Хотин", "Правий берег Дністра", "Високі кам'яні стіни", "Оборона переправи"],
+                description: "Хотинська фортеця — придністровська твердиня з високими мурами й баштами на правому березі Дністра."
+            },
+            {
+                id: "bakhchysarai_palace",
+                name: "Ханський палац у Бахчисараї",
+                title: "Архітектура Кримського ханства • XVI ст.",
+                wikiQueries: [
+                    "Hansaray Bakhchisaray",
+                    "Ханський палац Бахчисарай"
+                ],
+                photoUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/a/aa/Hansaray1.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Khan%27s_Palace_Bakhchisaray.jpg/960px-Khan%27s_Palace_Bakhchisaray.jpg"
+                ],
+                markers: ["м. Бахчисарай", "Кримське ханство", "Резиденція ханів", "Кримськотатарська архітектура"],
+                description: "Ханський палац у Бахчисараї — головний палацовий комплекс і резиденція правителів Кримського ханства."
+            },
+            {
+                id: "sutkivtsi_church",
+                name: "Покровська церква в Сутківцях",
+                title: "Храм-фортеця Поділля • XV ст.",
+                wikiQueries: [
+                    "Sutkivtsi church",
+                    "Покровська церква Сутківці"
+                ],
+                photoUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Sutkivtsi_church_01.jpg/960px-Sutkivtsi_church_01.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Church_in_Sutkivtsi.jpg/960px-Church_in_Sutkivtsi.jpg"
+                ],
+                markers: ["с. Сутківці (Поділля)", "Церква-фортеця", "Контрфорси та бійниці", "Оборонний верхній ярус"],
+                description: "Покровська церква в Сутківцях на Поділлі — храм оборонного типу з бойовим ярусом і контрфорсами."
+            },
+            {
+                id: "medzhybizh_castle",
+                name: "Меджибізький замок",
+                title: "Фортифікація Поділля • XIV–XVI ст.",
+                wikiQueries: [
+                    "Medzhybizh Castle",
+                    "Меджибізький замок"
+                ],
+                photoUrls: [
+                    "https://inside-ua.com/files/originals/medzhybizkyi-zamok-1.webp",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Medzhybizh_Castle_01.jpg/960px-Medzhybizh_Castle_01.jpg"
+                ],
+                markers: ["смт Меджибіж", "Поділля", "Злиття Південного Бугу та Бужка", "Башти й оборонні стіни"],
+                description: "Меджибізький замок — оборонна фортеця на Поділлі при злитті Південного Бугу та Бужка."
+            },
+            {
+                id: "pidhorodtsi_icon",
+                name: "Ікона Богородиці з пророками з церкви у Підгородцях",
+                title: "Іконопис • XV ст. (Підгородці)",
+                wikiQueries: [
+                    "MHS MB Hodegetria XVI w Paniszczow.jpg",
+                    "Богородиця з пророками"
+                ],
+                photoUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/f/ff/MHS_MB_Hodegetria_XVI_w_Paniszczow.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Kholm_Theotokos.jpg/800px-Kholm_Theotokos.jpg"
+                ],
+                markers: ["с. Підгородці", "Богородиця з пророками", "Український іконопис XV ст.", "Композиція з постатями пророків"],
+                description: "Ікона Богородиці з пророками з церкви у Підгородцях — пам'ятка українського іконопису XV ст."
+            },
+            {
+                id: "stanylia_st_george_icon",
+                name: "Ікона Св. Юрія Змієборця із с. Станилі поблизу Дрогобича",
+                title: "Іконопис • XIV ст. (с. Станиля)",
+                wikiQueries: [
+                    "Georges de Lydda.jpg",
+                    "Святий Юрій Змієборець"
+                ],
+                photoUrls: [
+                    "https://upload.wikimedia.org/wikipedia/commons/f/f4/Georges_de_Lydda.jpg",
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Kholm_Theotokos.jpg/800px-Kholm_Theotokos.jpg"
+                ],
+                markers: ["с. Станиля біля Дрогобича", "Св. Юрій Змієборець", "Галицький іконопис", "Вершник зі списом"],
+                description: "Ікона Св. Юрія Змієборця із с. Станилі поблизу Дрогобича — пам'ятка галицького іконопису."
+            }
+        ];
+
+        const CULTURE_QUIZ_DATA = [
+            {
+                cultureId: "armenian_cathedral_lviv",
+                question: "Яку культову споруду Львова, споруджену у 1363 році, зображено на фотографії?",
+                options: [
+                    "Вірменський кафедральний собор Успіння Богородиці у Львові (1363)",
+                    "Покровську церкву в Сутківцях",
+                    "Ханський палац у Бахчисараї",
+                    "Луцький замок (друга пол. XIV ст.)"
+                ],
+                correct: 0,
+                explanation: "На фото — Вірменський кафедральний собор Успіння Богородиці у Львові (1363 р.)."
+            },
+            {
+                cultureId: "kamianets_fortress",
+                question: "Яку оборонну фортецю Поділля (XIV–XVI ст.) зображено на фото?",
+                options: [
+                    "Кам’янець-Подільську фортецю (XIV-XVI ст.)",
+                    "Генуезьку фортецю у Судаку (1371-1469)",
+                    "Замок Паланок у Мукачеве (Закарпаття)",
+                    "Ханський палац у Бахчисараї"
+                ],
+                correct: 0,
+                explanation: "На фото — Кам’янець-Подільська фортеця (XIV–XVI ст.)."
+            },
+            {
+                cultureId: "lutsk_castle",
+                question: "Яку пам'ятку оборонної архітектури другої половини XIV ст. зображено на фотографії?",
+                options: [
+                    "Луцький замок (друга пол. XIV ст.)",
+                    "Хотинську фортецю",
+                    "Меджибізький замок",
+                    "Покровську церкву в Сутківцях"
+                ],
+                correct: 0,
+                explanation: "На фото — Луцький замок (друга половина XIV ст.)."
+            },
+            {
+                cultureId: "sudak_fortress",
+                question: "Який оборонний комплекс у Криму (1371–1469 рр.) зображено на фото?",
+                options: [
+                    "Генуезьку фортецю у Судаку (1371-1469)",
+                    "Кам’янець-Подільську фортецю (XIV-XVI ст.)",
+                    "Замок Паланок у Мукачеве (Закарпаття)",
+                    "Луцький замок (друга пол. XIV ст.)"
+                ],
+                correct: 0,
+                explanation: "На фото — Генуезька фортеця у Судаку (1371–1469 рр.)."
+            },
+            {
+                cultureId: "palanok_castle",
+                question: "Який замок Закарпаття (м. Мукачево) зображено на фотографії?",
+                options: [
+                    "Замок Паланок у Мукачеве (Закарпаття)",
+                    "Меджибізький замок",
+                    "Хотинську фортеця",
+                    "Ханський палац у Бахчисараї"
+                ],
+                correct: 0,
+                explanation: "На фото — замок Паланок у Мукачеве (Закарпаття)."
+            },
+            {
+                cultureId: "khotyn_fortress",
+                question: "Яку відому фортецю над Дністром зображено на фото?",
+                options: [
+                    "Хотинську фортецю",
+                    "Луцький замок (друга пол. XIV ст.)",
+                    "Генуезьку фортецю у Судаку (1371-1469)",
+                    "Замок Паланок у Мукачеве (Закарпаття)"
+                ],
+                correct: 0,
+                explanation: "На фото — Хотинська фортеця."
+            },
+            {
+                cultureId: "bakhchysarai_palace",
+                question: "Яку резиденцію кримських ханів зображено на фотографії?",
+                options: [
+                    "Ханський палац у Бахчисараї",
+                    "Вірменський кафедральний собор Успіння Богородиці у Львові (1363)",
+                    "Меджибізький замок",
+                    "Покровську церкву в Сутківцях"
+                ],
+                correct: 0,
+                explanation: "На фото — Ханський палац у Бахчисараї."
+            },
+            {
+                cultureId: "sutkivtsi_church",
+                question: "Який подільський храм оборонного типу зображено на фото?",
+                options: [
+                    "Покровську церкву в Сутківцях",
+                    "Вірменський кафедральний собор Успіння Богородиці у Львові (1363)",
+                    "Ханський палац у Бахчисараї",
+                    "Хотинську фортецю"
+                ],
+                correct: 0,
+                explanation: "На фото — Покровська церква в Сутківцях."
+            },
+            {
+                cultureId: "medzhybizh_castle",
+                question: "Який замок на Поділлі зображено на фотографії?",
+                options: [
+                    "Меджибізький замок",
+                    "Замок Паланок у Мукачеве (Закарпаття)",
+                    "Генуезьку фортецю у Судаку (1371-1469)",
+                    "Луцький замок (друга пол. XIV ст.)"
+                ],
+                correct: 0,
+                explanation: "На фото — Меджибізький замок."
+            },
+            {
+                cultureId: "pidhorodtsi_icon",
+                question: "Яку пам'ятку іконопису з церкви у Підгородцях зображено на фото?",
+                options: [
+                    "Ікону Богородиці з пророками з церкви у Підгородцях",
+                    "Ікону Св. Юрія Змієборця із с. Станилі поблизу Дрогобича",
+                    "Покровську церкву в Сутківцях",
+                    "Ханський палац у Бахчисараї"
+                ],
+                correct: 0,
+                explanation: "На фото — Ікона Богородиці з пророками з церкви у Підгородцях."
+            },
+            {
+                cultureId: "stanylia_st_george_icon",
+                question: "Яку ікону із села Станилі поблизу Дрогобича зображено на фотографії?",
+                options: [
+                    "Ікону Св. Юрія Змієборця із с. Станилі поблизу Дрогобича",
+                    "Ікону Богородиці з пророками з церкви у Підгородцях",
+                    "Вірменський кафедральний собор Успіння Богородиці у Львові (1363)",
+                    "Хотинську фортецю"
+                ],
+                correct: 0,
+                explanation: "На фото — Ікона Св. Юрія Змієборця із с. Станилі поблизу Дрогобича."
+            }
+        ];
+
+        /* =========================================================================
+           4. ДАНІ РЕЖИМУ 4: ТЕРМІНИ, УНІЇ ТА КАРТОГРАФІЯ (12 ЗАВДАНЬ)
+           ========================================================================= */
+        const TERMS_DATA = [
+            {
+                question: "Що означає поняття «удільне князівство» в історії українських земель XIV–XV ст.?",
+                options: [
+                    "Земля або князівство у складі більшої держави (зокрема ВКЛ), яким управляв місцевий або призначений князь із певною автономією",
+                    "Місто, що управляється виключно виборним цеховим старостою без князя",
+                    "Військове поселення на кордоні з Кримським ханством",
+                    "Церковний округ під керівництвом папського легата"
+                ],
+                correct: 0,
+                explanation: "Удільні князівства (Київське, Волинське, Подільське, Новгород-Сіверське) зберігали внутрішнє управління та князівську владу, але поступово втрачали самостійність."
+            },
+            {
+                question: "Що таке «фільварок» у соціально-економічному житті українських земель XV–XVI ст.?",
+                options: [
+                    "Багатогалузеве господарство, яке орієнтоване на ринок (з використанням праці залежних селян / панщини)",
+                    "Релігійна школа при православному монастирі",
+                    "Збірка звичаєвого права руських земель",
+                    "Військовий загін легкої кінноти"
+                ],
+                correct: 0,
+                explanation: "Фільварок — це багатогалузеве господарство, яке орієнтоване на ринок; його розвиток у XV–XVI ст. супроводжувався зростанням панщини та закріпаченням селян."
+            },
+            {
+                question: "Що таке «панщина»?",
+                options: [
+                    "Дармова примусова праця залежного селянина у господарстві феодала (землевласника)",
+                    "Грошовий викуп міста за отримання самоврядування",
+                    "Військова служба шляхтича за власний рахунок",
+                    "Церковна десятина на користь митрополії"
+                ],
+                correct: 0,
+                explanation: "Панщина — відробіткова феодальна повинність, яка значно зросла в XV — першій половині XVI ст. разом із поширенням фільварків."
+            },
+            {
+                question: "Яке право надавало місту власне самоврядування, виборні органи влади та суд, незалежний від воєводи чи старости?",
+                options: ["Магдебурзьке право", "Кревське право", "Ярликове право", "Фільваркове право"],
+                correct: 0,
+                explanation: "Магдебурзьке право регулювало життя міщан, ремесла й торгівлю та звільняло місто від частини свавілля місцевої адміністрації."
+            },
+            {
+                question: "Хто становив панівний привілейований стан у Великому князівстві Литовському та Польському королівстві у XV–XVI ст.?",
+                options: ["Шляхта", "Кріпаки", "Баскаки", "Половці"],
+                correct: 0,
+                explanation: "Шляхта поступово здобувала дедалі ширші політичні, майнові та станові привілеї."
+            },
+            {
+                question: "Які українські землі входили до складу Великого князівства Литовського у XV ст.?",
+                options: [
+                    "Значна частина Волині, Київщини, Переяславщини, Чернігово-Сіверщини та Східного Поділля",
+                    "Галичина, Закарпаття та Буковина",
+                    "Кримський півострів та Північне Причорномор'я",
+                    "Виключно Закарпаття та Буковина"
+                ],
+                correct: 0,
+                explanation: "У складі ВКЛ опинилася більшість центральних, північних і волинських земель України, тоді як Галичина належала Польщі, Закарпаття — Угорщині, Буковина — Молдавії, а степовий південь і Крим — Орді та згодом Кримському ханству."
+            },
+            {
+                question: "Який наслідок мала Городельська унія 1413 року для православної руської знаті?",
+                options: [
+                    "Обмежувала її в правах порівняно з католицькою знатью, оскільки привілеї та герби надавалися лише католикам",
+                    "Зрівняла всіх жителів ВКЛ у виборчому праві незалежно від стану",
+                    "Ліквідувала всі католицькі костели на території Волині та Литви",
+                    "Приєднала Київ до Угорського королівства"
+                ],
+                correct: 0,
+                explanation: "Городельська унія (1413 р.) посилила релігійно-станову дискримінацію православної знаті у ВКЛ."
+            },
+            {
+                question: "Який регіон українських земель у XIV–XV ст. був предметом суперечок між Великим князівством Литовським і Польським королівством?",
+                options: ["Поділля та Волинь", "Північна Буковина", "Закарпаття", "Кримський півострів"],
+                correct: 0,
+                explanation: "За Поділля та Волинь тривали гострі політичні й збройні суперечки між ВКЛ та Польщею."
+            },
+            {
+                question: "Якою була головна причина того, що в XV — першій половині XVI ст. значна частина українського степу називалася «Диким полем»?",
+                options: [
+                    "Постійна небезпека татарських і османських набігів, відсутність стабільної державної безпеки та рідке заселення",
+                    "Суцільні непрохідні ліси на місці степу",
+                    "Повна заборона землеробства на півдні України",
+                    "Перетворення степу на суцільні соляні озера"
+                ],
+                correct: 0,
+                explanation: "Через постійну загрозу набігів степові простори на півдні України залишалися малозаселеними та небезпечними, що й породило назву «Дике поле»."
+            },
+            {
+                question: "У якому році відбулася Кревська унія?",
+                options: ["1385 р.", "1362 р.", "1410 р.", "1514 р."],
+                correct: 0,
+                explanation: "Кревська унія була укладена в 1385 р."
+            },
+            {
+                question: "У якому році відбулася Грюнвальдська битва?",
+                options: ["1410 р.", "1362 р.", "1385 р.", "1471 р."],
+                correct: 0,
+                explanation: "Грюнвальдська битва відбулася в 1410 р."
+            },
+            {
+                question: "У якому році було ліквідовано Київське удільне князівство?",
+                options: ["1471 р.", "1385 р.", "1413 р.", "1514 р."],
+                correct: 0,
+                explanation: "Київське удільне князівство було ліквідовано у 1471 р. після смерті князя Семена Олельковича."
+            }
+        ];
+
+        /* =========================================================================
+           5. ДАНІ РЕЖИМУ 5: ХРОНОЛОГІЧНИЙ БАТЛ (6 РАУНДІВ)
+           ========================================================================= */
+        const CHRONO_ROUNDS = [
+            {
+                title: "Раунд 1 • Початок входження до ВКЛ та унії",
+                events: [
+                    { year: 1362, text: "Битва на річці Сині Води" },
+                    { year: 1385, text: "Укладення Кревської унії" },
+                    { year: 1399, text: "Поразка війська Вітовта на річці Ворсклі" },
+                    { year: 1410, text: "Грюнвальдська битва проти Тевтонського ордену" }
+                ]
+            },
+            {
+                title: "Раунд 2 • Унії, уділи та Кримське ханство",
+                events: [
+                    { year: 1413, text: "Укладення Городельської унії" },
+                    { year: 1471, text: "Ліквідація Київського удільного князівства" },
+                    { year: 1478, text: "Встановлення васальної залежності Кримського ханства від Османської імперії" },
+                    { year: 1508, text: "Повстання під проводом Михайла Глинського" }
+                ]
+            },
+            {
+                title: "Раунд 3 • Від Синіх Вод до XVI століття",
+                events: [
+                    { year: 1362, text: "Перемога Ольгерда на Синіх Водах" },
+                    { year: 1413, text: "Городельська унія" },
+                    { year: 1508, text: "Виступ Михайла Глинського" },
+                    { year: 1514, text: "Битва під Оршею" }
+                ]
+            },
+            {
+                title: "Раунд 4 • Політична боротьба та кордони",
+                events: [
+                    { year: 1385, text: "Кревська унія" },
+                    { year: 1399, text: "Битва на Ворсклі" },
+                    { year: 1471, text: "Перетворення Київського князівства на воєводство" },
+                    { year: 1514, text: "Перемога військ під проводом Костянтина Острозького під Оршею" }
+                ]
+            },
+            {
+                title: "Раунд 5 • Друга половина XIV — початок XV ст.",
+                events: [
+                    { year: 1362, text: "Битва на Синіх Водах" },
+                    { year: 1385, text: "Кревська унія" },
+                    { year: 1410, text: "Грюнвальдська битва" },
+                    { year: 1413, text: "Городельська унія" }
+                ]
+            },
+            {
+                title: "Раунд 6 • Кінець XV — перша половина XVI ст.",
+                events: [
+                    { year: 1471, text: "Ліквідація Київського удільного князівства" },
+                    { year: 1478, text: "Підпорядкування Кримського ханства Османській імперії" },
+                    { year: 1508, text: "Повстання Михайла Глинського" },
+                    { year: 1514, text: "Битва під Оршею" }
+                ]
+            }
+        ];
+
+        /* =========================================================================
+           6. ДАНІ РЕЖИМУ 6: ФЛЕШ-КАРТКИ ПАМ'ЯТІ (1 ПОДІЯ / ОБ'ЄКТ НА КАРТКУ)
+           ========================================================================= */
+        const FLASHCARDS_DATA = [
+            { id: "t5_f1", category: "Дати", front: "1362 р.", back: "Битва на річці Сині Води — перемога великого князя литовського Ольгерда над ординцями та розширення впливу ВКЛ на українських землях." },
+            { id: "t5_f2", category: "Дати", front: "1385 р.", back: "Кревська унія — династичний союз Польщі та ВКЛ за ініціативою Ягайла." },
+            { id: "t5_f3", category: "Дати", front: "1399 р.", back: "Битва на річці Ворсклі — поразка війська великого князя Вітовта від золотоординських сил." },
+            { id: "t5_f4", category: "Дати", front: "1410 р.", back: "Грюнвальдська битва — розгром Тевтонського ордену об'єднаними силами Польщі та ВКЛ." },
+            { id: "t5_f5", category: "Дати", front: "1413 р.", back: "Городельська унія — закріплення привілеїв і гербів за католицькою знаттю та обмеження прав православної знаті." },
+            { id: "t5_f6", category: "Дати", front: "1471 р.", back: "Ліквідація Київського удільного князівства та перетворення його на воєводство у складі ВКЛ." },
+            { id: "t5_f7", category: "Дати", front: "1478 р.", back: "Встановлення васальної залежності Кримського ханства від Османської імперії." },
+            { id: "t5_f8", category: "Дати", front: "1508 р.", back: "Повстання у ВКЛ під проводом князя Михайла Глинського." },
+            { id: "t5_f9", category: "Дати", front: "1514 р.", back: "Битва під Оршею — перемога військ під проводом князя Костянтина Острозького над московським військом." },
+
+            { id: "t5_f10", category: "Князі", front: "Ольгерд", back: "Великий князь литовський (1345–1377 рр.), який після битви на Синіх Водах (1362 р.) приєднав значну частину українських земель." },
+            { id: "t5_f11", category: "Князі", front: "Ягайло", back: "Великий князь литовський і з 1386 р. польський король (Владислав II); уклав Кревську унію 1385 р." },
+            { id: "t5_f12", category: "Князі", front: "Вітовт", back: "Великий князь литовський (1392–1430 рр.), прихильник централізації ВКЛ та учасник Грюнвальдської битви 1410 р." },
+            { id: "t5_f13", category: "Князі", front: "Костянтин Острозький", back: "Видатний полководець і меценат; очолював переможне військо в битві під Оршею у 1514 році." },
+
+            { id: "t5_f14", category: "Культура", front: "Вірменський кафедральний собор Успіння Богородиці у Львові (1363)", back: "Культова споруда у Львові (1363 р.), що поєднує вірменські, готичні та давньоруські традиції." },
+            { id: "t5_f15", category: "Культура", front: "Кам’янець-Подільська фортеця (XIV-XVI ст.)", back: "Потужний оборонний комплекс на Поділлі, розбудований у XIV–XVI ст." },
+            { id: "t5_f16", category: "Культура", front: "Луцький замок (друга пол. XIV ст.)", back: "Верхній замок у Луцьку (друга пол. XIV ст.) — князівська резиденція та головна фортеця Волині." },
+            { id: "t5_f17", category: "Культура", front: "Генуезька фортеця у Судаку (1371-1469)", back: "Оборонний комплекс на узбережжі Криму (1371–1469 рр.), пов'язаний із чорноморською торгівлею." },
+            { id: "t5_f18", category: "Культура", front: "Замок Паланок у Мукачеве (Закарпаття)", back: "Оборонний замок на високій горі в Мукачеве на Закарпатті." },
+            { id: "t5_f19", category: "Культура", front: "Хотинська фортеця", back: "Оборонна твердиня на правому березі Дністра." },
+            { id: "t5_f20", category: "Культура", front: "Ханський палац у Бахчисараї", back: "Головна резиденція правителів Кримського ханства." },
+
+            { id: "t5_f21", category: "Терміни", front: "Удільне князівство", back: "Земля або князівство у складі більшої держави з князівською владою та певною автономією." },
+            { id: "t5_f22", category: "Терміни", front: "Фільварок", back: "Багатогалузеве господарство, яке орієнтоване на ринок (з використанням праці залежних селян / панщини)." },
+            { id: "t5_f23", category: "Терміни", front: "Магдебурзьке право", back: "Право міста на власне самоврядування, виборні органи влади та суд." }
+        ];
+
+        /* =========================================================================
+           7. СТАН ДОДАТКУ ТА ЗБЕРЕЖЕННЯ ПРОГРЕСУ (LOCALSTORAGE)
+           ========================================================================= */
+        const STORAGE_KEY = "hv_nmt_topic5_winter_v7";
+
+        let appState = {
+            xp: 0,
+            completedModules: [],
+            learnedCards: []
+        };
+
+        let activeSession = {
+            mode: null,
+            index: 0,
+            correctCount: 0,
+            sessionXp: 0,
+            answered: false,
+            currentShuffledOptions: [],
+            currentCorrectIndex: 0,
+            chronoSelected: [],
+            chronoChecked: false,
+            flashFilter: "Усі",
+            flashIndex: 0,
+            flashFlipped: false
+        };
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState.xp = Number(parsed.xp) || 0;
+                    appState.completedModules = Array.isArray(parsed.completedModules) ? parsed.completedModules : [];
+                    appState.learnedCards = Array.isArray(parsed.learnedCards) ? parsed.learnedCards : [];
+                }
+            } catch (e) {}
+            updateTopBar();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+            updateTopBar();
+        }
+
+        function getRankByXp(xp) {
+            if (xp >= 700) return "Король святкового НМТ";
+            if (xp >= 450) return "Великий князь зими";
+            if (xp >= 250) return "Воєвода мандаринок";
+            if (xp >= 100) return "Сніговичок-відмінник";
+            return "Колядник НМТ";
+        }
+
+        function updateTopBar() {
+            document.getElementById("totalXpBadge").textContent = `${appState.xp} XP`;
+            document.getElementById("rankBadge").textContent = getRankByXp(appState.xp);
+            document.getElementById("completedModulesCount").textContent = `${appState.completedModules.length} / 6`;
+        }
+
+        function resetAllProgress() {
+            appState = { xp: 0, completedModules: [], learnedCards: [] };
+            saveProgress();
+        }
+
+        /* =========================================================================
+           8. НАВІГАЦІЯ МІЖ ЕКРАНАМИ
+           ========================================================================= */
+        function goHome() {
+            document.getElementById("homeScreen").classList.remove("hidden");
+            document.getElementById("workspaceScreen").classList.add("hidden");
+            document.getElementById("summaryScreen").classList.add("hidden");
+            document.getElementById("backHomeBtn").classList.add("hidden");
+            activeSession.mode = null;
+            updateTopBar();
+            applyStickerUrlsToDom();
+        }
+
+        function startMode(mode) {
+            activeSession = {
+                mode: mode,
+                index: 0,
+                correctCount: 0,
+                sessionXp: 0,
+                answered: false,
+                currentShuffledOptions: [],
+                currentCorrectIndex: 0,
+                chronoSelected: [],
+                chronoChecked: false,
+                flashFilter: "Усі",
+                flashIndex: 0,
+                flashFlipped: false
+            };
+
+            if (mode === "chrono") {
+                CHRONO_ROUNDS.forEach(r => { delete r._shuffled; });
+            }
+
+            document.getElementById("homeScreen").classList.add("hidden");
+            document.getElementById("summaryScreen").classList.add("hidden");
+            document.getElementById("workspaceScreen").classList.remove("hidden");
+            document.getElementById("backHomeBtn").classList.remove("hidden");
+
+            const meta = {
+                quotes: { icon: "📜", title: "Джерела та хроніки НМТ" },
+                princes: { icon: "👑", title: "Бліц: Князі та постаті" },
+                culture: { icon: "🏛️", title: "Культура та пам'ятки НМТ" },
+                terms: { icon: "🧭", title: "Терміни, унії та мапа" },
+                chrono: { icon: "⏳", title: "Хронологічний батл" },
+                flashcards: { icon: "🗂️", title: "Флеш-картки пам'яті" }
+            };
+
+            document.getElementById("modeHeaderIcon").textContent = meta[mode].icon;
+            document.getElementById("modeHeaderTitle").textContent = meta[mode].title;
+            updateSessionHeader();
+            renderCurrentStep();
+        }
+
+        function updateSessionHeader() {
+            document.getElementById("sessionXpBadge").textContent = `За сесію: +${activeSession.sessionXp} XP`;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function prepareShuffledOptions(item) {
+            const indexed = item.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === item.correct
+            }));
+            const mixed = shuffleArray(indexed);
+            activeSession.currentShuffledOptions = mixed.map(o => o.text);
+            activeSession.currentCorrectIndex = mixed.findIndex(o => o.isCorrect);
+        }
+
+        /* =========================================================================
+           9. РЕНДЕРИНГ АКТИВНОГО КРОКУ (БЕЗ ПІДКАЗОК ДО ЗАПИТАНЬ)
+           ========================================================================= */
+        function renderCurrentStep() {
+            const area = document.getElementById("modeContentArea");
+            const mode = activeSession.mode;
+
+            if (mode === "quotes") {
+                renderQuizQuestion(area, QUOTES_DATA, 15, "quote");
+            } else if (mode === "princes") {
+                renderQuizQuestion(area, PRINCES_DATA, 15, "prince");
+            } else if (mode === "terms") {
+                renderQuizQuestion(area, TERMS_DATA, 15, "term");
+            } else if (mode === "culture") {
+                renderCultureQuestion(area);
+            } else if (mode === "chrono") {
+                renderChronoRound(area);
+            } else if (mode === "flashcards") {
+                renderFlashcardsView(area);
+            }
+            applyStickerUrlsToDom();
+        }
+
+        function renderQuizQuestion(container, dataset, xpReward, variant) {
+            const total = dataset.length;
+            const idx = activeSession.index;
+            const item = dataset[idx];
+
+            prepareShuffledOptions(item);
+
+            document.getElementById("modeHeaderSubtitle").textContent = `Завдання ${idx + 1} з ${total}`;
+            document.getElementById("modeProgressBar").style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+            let topBlockHtml = "";
+            if (variant === "quote") {
+                topBlockHtml = `
+                    <div class="bg-pageBg border-l-4 border-forest/50 rounded-[16px] p-4 sm:p-5 text-sm sm:text-base text-ink italic leading-relaxed">
+                        ${item.quote}
+                    </div>
+                `;
+            }
+
+            const letters = ["А", "Б", "В", "Г"];
+            const optionsHtml = activeSession.currentShuffledOptions.map((opt, i) => `
+                <button id="optBtn_${i}" onclick="submitQuizAnswer(${i}, ${xpReward})"
+                    class="hv-btn w-full text-left bg-pageBg hover:bg-iconBox border-2 border-cardBorder rounded-[16px] p-3.5 sm:p-4 flex items-start gap-3 transition-all">
+                    <span class="w-7 h-7 shrink-0 rounded-[10px] bg-cardCream border border-cardBorder text-forest font-extrabold text-xs flex items-center justify-center mt-0.5">
+                        ${letters[i]}
+                    </span>
+                    <span class="text-xs sm:text-sm font-semibold text-ink leading-snug">${opt}</span>
+                </button>
+            `).join("");
+
+            container.innerHTML = `
+                <div class="bg-cardCream border border-cardBorder rounded-[22px] p-5 sm:p-7 space-y-5 fade-in relative">
+                    <img data-sticker-key="star_cookie" class="card-corner-sticker rotate-12" alt="" />
+                    ${topBlockHtml}
+                    <h3 class="text-base sm:text-lg font-extrabold text-forest leading-snug">
+                        ${item.question}
+                    </h3>
+                    <div class="space-y-2.5">
+                        ${optionsHtml}
+                    </div>
+                    <div id="feedbackBox" class="hidden rounded-[16px] p-4 border text-xs sm:text-sm leading-relaxed"></div>
+                    <div id="nextActionRow" class="hidden pt-2 flex justify-end">
+                        <button onclick="nextStep()" class="hv-btn bg-forest hover:bg-forestDark text-cardCream font-bold text-xs sm:text-sm px-5 py-3 rounded-[14px]">
+                            ${idx + 1 < total ? "Наступне завдання →" : "Завершити модуль 🎄"}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitQuizAnswer(selectedIdx, xpReward) {
+            if (activeSession.answered) return;
+            activeSession.answered = true;
+
+            const dataset = activeSession.mode === "quotes" ? QUOTES_DATA
+                : activeSession.mode === "princes" ? PRINCES_DATA
+                : activeSession.mode === "terms" ? TERMS_DATA
+                : CULTURE_QUIZ_DATA;
+
+            const item = dataset[activeSession.index];
+            const correctIdx = activeSession.currentCorrectIndex;
+            const isCorrect = selectedIdx === correctIdx;
+
+            activeSession.currentShuffledOptions.forEach((_, i) => {
+                const btn = document.getElementById(`optBtn_${i}`);
+                if (!btn) return;
+                btn.disabled = true;
+                btn.classList.remove("hover:bg-iconBox");
+                if (i === correctIdx) {
+                    btn.classList.remove("border-cardBorder", "bg-pageBg");
+                    btn.classList.add("border-forest", "bg-forestBadgeBg");
+                } else if (i === selectedIdx && !isCorrect) {
+                    btn.classList.remove("border-cardBorder", "bg-pageBg");
+                    btn.classList.add("border-roseBadgeText", "bg-roseBadgeBg");
+                }
+            });
+
+            const cultureBadge = document.getElementById("cultureRevealedBadge");
+            if (cultureBadge) {
+                cultureBadge.classList.remove("hidden");
+            }
+
+            const fb = document.getElementById("feedbackBox");
+            fb.classList.remove("hidden");
+
+            if (isCorrect) {
+                activeSession.correctCount += 1;
+                activeSession.sessionXp += xpReward;
+                appState.xp += xpReward;
+                saveProgress();
+                updateSessionHeader();
+                fb.className = "rounded-[16px] p-4 border border-forest/30 bg-forestBadgeBg text-forest text-xs sm:text-sm leading-relaxed space-y-1";
+                fb.innerHTML = `
+                    <div class="font-extrabold">✅ Правильно! +${xpReward} XP</div>
+                    <div class="text-ink">${item.explanation}</div>
+                `;
+            } else {
+                fb.className = "rounded-[16px] p-4 border border-roseBadgeText/30 bg-roseBadgeBg text-roseBadgeText text-xs sm:text-sm leading-relaxed space-y-1";
+                fb.innerHTML = `
+                    <div class="font-extrabold">❌ Неправильно</div>
+                    <div class="text-ink">${item.explanation}</div>
+                `;
+            }
+
+            document.getElementById("nextActionRow").classList.remove("hidden");
+        }
+
+        function nextStep() {
+            const total = activeSession.mode === "quotes" ? QUOTES_DATA.length
+                : activeSession.mode === "princes" ? PRINCES_DATA.length
+                : activeSession.mode === "terms" ? TERMS_DATA.length
+                : activeSession.mode === "culture" ? CULTURE_QUIZ_DATA.length
+                : CHRONO_ROUNDS.length;
+
+            if (activeSession.index + 1 < total) {
+                activeSession.index += 1;
+                activeSession.answered = false;
+                activeSession.chronoSelected = [];
+                activeSession.chronoChecked = false;
+                renderCurrentStep();
+            } else {
+                finishModule(total);
+            }
+        }
+
+        /* =========================================================================
+           10. РЕЖИМ 3: КУЛЬТУРА ТА ПАМ'ЯТКИ НМТ (11 ПАМ'ЯТОК)
+           ========================================================================= */
+        function renderCultureQuestion(container) {
+            const total = CULTURE_QUIZ_DATA.length;
+            const idx = activeSession.index;
+            const quizItem = CULTURE_QUIZ_DATA[idx];
+            const cultureItem = CULTURE_DATA.find(c => c.id === quizItem.cultureId);
+
+            prepareShuffledOptions(quizItem);
+
+            document.getElementById("modeHeaderSubtitle").textContent = `Пам'ятка ${idx + 1} з ${total}`;
+            document.getElementById("modeProgressBar").style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+            const initialSrc = window.RESOLVED_PHOTO_CACHE[cultureItem.id] || cultureItem.photoUrls[0];
+            const letters = ["А", "Б", "В", "Г"];
+            const optionsHtml = activeSession.currentShuffledOptions.map((opt, i) => `
+                <button id="optBtn_${i}" onclick="submitQuizAnswer(${i}, 20)"
+                    class="hv-btn w-full text-left bg-pageBg hover:bg-iconBox border-2 border-cardBorder rounded-[16px] p-3.5 flex items-start gap-3 transition-all">
+                    <span class="w-7 h-7 shrink-0 rounded-[10px] bg-cardCream border border-cardBorder text-forest font-extrabold text-xs flex items-center justify-center mt-0.5">
+                        ${letters[i]}
+                    </span>
+                    <span class="text-xs sm:text-sm font-semibold text-ink leading-snug">${opt}</span>
+                </button>
+            `).join("");
+
+            container.innerHTML = `
+                <div class="bg-cardCream border border-cardBorder rounded-[22px] p-5 sm:p-7 space-y-5 fade-in relative">
+                    <img data-sticker-key="cocoa_cup" class="card-corner-sticker -rotate-6" alt="" />
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div class="md:col-span-5">
+                            <div onclick="openCultureZoom('${cultureItem.id}')" class="relative group cursor-zoom-in bg-pageBg border border-cardBorder rounded-[18px] overflow-hidden aspect-[4/3] flex items-center justify-center shadow-2xs">
+                                <div id="loader_${cultureItem.id}" class="absolute inset-0 flex flex-col items-center justify-center text-xs font-semibold text-muted bg-iconBox/75 z-10">
+                                    <span>Завантаження фото пам'ятки...</span>
+                                </div>
+                                <img id="photo_${cultureItem.id}"
+                                     data-item-id="${cultureItem.id}"
+                                     data-attempt="0"
+                                     src="${initialSrc}"
+                                     alt="Пам'ятка культури НМТ"
+                                     onload="onCulturePhotoLoaded('${cultureItem.id}')"
+                                     onerror="onCulturePhotoError(this)"
+                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                <span class="absolute bottom-2.5 right-2.5 bg-forestDark/85 text-cardCream text-[11px] font-bold px-3 py-1 rounded-full backdrop-blur-xs z-20">
+                                    🔍 Збільшити фото
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-7 space-y-3">
+                            <span id="cultureRevealedBadge" class="hidden inline-block bg-roseBadgeBg text-roseBadgeText text-xs font-extrabold px-3 py-1 rounded-full">
+                                ${cultureItem.title}
+                            </span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-forest leading-snug">
+                                ${quizItem.question}
+                            </h3>
+                            <div class="space-y-2">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="feedbackBox" class="hidden rounded-[16px] p-4 border text-xs sm:text-sm leading-relaxed"></div>
+                    <div id="nextActionRow" class="hidden pt-1 flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="openCultureZoom('${cultureItem.id}')" class="hv-btn bg-iconBox hover:bg-cardBorder text-forest font-bold text-xs px-4 py-2.5 rounded-[12px]">
+                            🔍 Деталі та ознаки пам'ятки
+                        </button>
+                        <button onclick="nextStep()" class="hv-btn bg-forest hover:bg-forestDark text-cardCream font-bold text-xs sm:text-sm px-5 py-3 rounded-[14px]">
+                            ${idx + 1 < total ? "Наступна пам'ятка →" : "Завершити модуль 🎄"}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            if (!window.RESOLVED_PHOTO_CACHE[cultureItem.id] && cultureItem.wikiQueries) {
+                window.searchWikimediaCommonsFallback(cultureItem.wikiQueries).then(foundUrl => {
+                    const imgEl = document.getElementById(`photo_${cultureItem.id}`);
+                    if (foundUrl && imgEl && (!imgEl.complete || imgEl.naturalWidth === 0 || imgEl.style.display === "none")) {
+                        window.RESOLVED_PHOTO_CACHE[cultureItem.id] = foundUrl;
+                        imgEl.style.display = "block";
+                        imgEl.src = foundUrl;
+                    }
+                });
+            }
+        }
+
+        window.openCultureZoom = function(itemId) {
+            const item = CULTURE_DATA.find(c => c.id === itemId);
+            if (!item) return;
+            const currentImg = document.getElementById(`photo_${itemId}`);
+            const src = (currentImg && currentImg.currentSrc && currentImg.style.display !== "none")
+                ? currentImg.currentSrc
+                : (window.RESOLVED_PHOTO_CACHE[itemId] || item.photoUrls[0]);
+
+            if (!activeSession.answered) {
+                document.getElementById("zoomModalTitle").textContent = "Збільшене зображення пам'ятки";
+                document.getElementById("zoomModalBody").innerHTML = `
+                    <img src="${src}" alt="Пам'ятка культури НМТ" class="max-h-[65vh] w-auto rounded-[14px] object-contain border border-cardBorder shadow-sm" />
+                    <p class="text-xs text-muted text-center">Роздивись архітектурні чи іконописні деталі та обери відповідь у тесті.</p>
+                `;
+            } else {
+                document.getElementById("zoomModalTitle").textContent = item.name;
+                const markersHtml = item.markers.map(m => `<span class="bg-forestBadgeBg text-forest text-xs font-bold px-2.5 py-1 rounded-full">✓ ${m}</span>`).join("");
+
+                document.getElementById("zoomModalBody").innerHTML = `
+                    <img src="${src}" alt="${item.name}" class="max-h-[52vh] w-auto rounded-[14px] object-contain border border-cardBorder shadow-sm" />
+                    <div class="flex flex-wrap gap-1.5 justify-center">${markersHtml}</div>
+                    <p class="text-xs sm:text-sm text-ink text-center leading-relaxed">${item.description}</p>
+                `;
+            }
+            document.getElementById("zoomModal").classList.remove("hidden");
+        };
+
+        window.closeZoomModal = function() {
+            document.getElementById("zoomModal").classList.add("hidden");
+        };
+
+        /* =========================================================================
+           11. РЕЖИМ 5: ХРОНОЛОГІЧНИЙ БАТЛ (6 РАУНДІВ)
+           ========================================================================= */
+        function renderChronoRound(container) {
+            const total = CHRONO_ROUNDS.length;
+            const idx = activeSession.index;
+            const round = CHRONO_ROUNDS[idx];
+
+            document.getElementById("modeHeaderSubtitle").textContent = `Раунд ${idx + 1} з ${total}`;
+            document.getElementById("modeProgressBar").style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+            if (!round._shuffled) {
+                round._shuffled = shuffleArray(round.events.map((ev, origIdx) => ({ ...ev, origIdx })));
+            }
+
+            const selected = activeSession.chronoSelected;
+            const letters = ["А", "Б", "В", "Г"];
+
+            const cardsHtml = round._shuffled.map((ev, pos) => {
+                const orderNum = selected.indexOf(pos);
+                const isPicked = orderNum !== -1;
+                return `
+                    <button onclick="toggleChronoPick(${pos})" ${activeSession.chronoChecked ? "disabled" : ""}
+                        class="hv-btn w-full text-left rounded-[16px] p-4 border-2 transition-all flex items-center justify-between gap-3 ${
+                            isPicked
+                                ? "bg-forestBadgeBg border-forest text-forestDark"
+                                : "bg-pageBg hover:bg-iconBox border-cardBorder text-ink"
+                        }">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 shrink-0 rounded-[10px] bg-cardCream border border-cardBorder text-forest font-extrabold text-xs flex items-center justify-center mt-0.5">
+                                ${letters[pos]}
+                            </span>
+                            <span class="text-xs sm:text-sm font-semibold leading-snug">${ev.text}</span>
+                        </div>
+                        <span class="w-8 h-8 shrink-0 rounded-full font-extrabold text-xs flex items-center justify-center ${
+                            isPicked ? "bg-forest text-cardCream" : "bg-iconBox text-muted"
+                        }">
+                            ${isPicked ? orderNum + 1 : "?"}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="bg-cardCream border border-cardBorder rounded-[22px] p-5 sm:p-7 space-y-5 fade-in relative">
+                    <img data-sticker-key="gift_box" class="card-corner-sticker rotate-6" alt="" />
+                    <div>
+                        <span class="bg-roseBadgeBg text-roseBadgeText text-xs font-extrabold px-3 py-1 rounded-full">
+                            Раунд ${idx + 1} із ${total}
+                        </span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-forest mt-2">
+                            Установи хронологічну послідовність подій (від найдавнішої до найпізнішої):
+                        </h3>
+                        <p class="text-xs text-muted mt-0.5">Натискай на події по черзі від 1 до 4. Для скасування — натисни ще раз.</p>
+                    </div>
+
+                    <div class="space-y-2.5">${cardsHtml}</div>
+
+                    <div id="chronoFeedback" class="hidden rounded-[16px] p-4 border text-xs sm:text-sm leading-relaxed"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button onclick="clearChronoPicks()" ${activeSession.chronoChecked ? "disabled" : ""}
+                            class="hv-btn bg-iconBox hover:bg-cardBorder text-forest font-bold text-xs px-4 py-2.5 rounded-[12px] disabled:opacity-40">
+                            Очистити вибір ↺
+                        </button>
+                        ${!activeSession.chronoChecked ? `
+                            <button onclick="checkChronoAnswer()" ${selected.length < 4 ? "disabled" : ""}
+                                class="hv-btn bg-forest hover:bg-forestDark text-cardCream font-bold text-xs sm:text-sm px-5 py-3 rounded-[14px] disabled:opacity-40">
+                                Перевірити послідовність (${selected.length}/4)
+                            </button>
+                        ` : `
+                            <button onclick="nextStep()"
+                                class="hv-btn bg-forest hover:bg-forestDark text-cardCream font-bold text-xs sm:text-sm px-5 py-3 rounded-[14px]">
+                                ${idx + 1 < total ? "Наступний раунд →" : "Завершити батл 🎄"}
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleChronoPick(pos) {
+            if (activeSession.chronoChecked) return;
+            const idx = activeSession.chronoSelected.indexOf(pos);
+            if (idx !== -1) {
+                activeSession.chronoSelected.splice(idx, 1);
+            } else if (activeSession.chronoSelected.length < 4) {
+                activeSession.chronoSelected.push(pos);
+            }
+            renderCurrentStep();
+        }
+
+        function clearChronoPicks() {
+            if (activeSession.chronoChecked) return;
+            activeSession.chronoSelected = [];
+            renderCurrentStep();
+        }
+
+        function checkChronoAnswer() {
+            if (activeSession.chronoSelected.length < 4 || activeSession.chronoChecked) return;
+            activeSession.chronoChecked = true;
+
+            const round = CHRONO_ROUNDS[activeSession.index];
+            const pickedYears = activeSession.chronoSelected.map(pos => round._shuffled[pos].year);
+            const isCorrect = pickedYears.every((yr, i) => i === 0 || yr >= pickedYears[i - 1]);
+
+            renderCurrentStep();
+
+            const fb = document.getElementById("chronoFeedback");
+            fb.classList.remove("hidden");
+
+            const correctOrderList = round.events
+                .map((ev, i) => `<div class="mt-1"><strong>${i + 1}. (${ev.year} р.)</strong> — ${ev.text}</div>`)
+                .join("");
+
+            if (isCorrect) {
+                activeSession.correctCount += 1;
+                activeSession.sessionXp += 30;
+                appState.xp += 30;
+                saveProgress();
+                updateSessionHeader();
+                fb.className = "rounded-[16px] p-4 border border-forest/30 bg-forestBadgeBg text-forest text-xs sm:text-sm leading-relaxed";
+                fb.innerHTML = `<div class="font-extrabold mb-1">✅ Правильно! +30 XP</div>${correctOrderList}`;
+            } else {
+                fb.className = "rounded-[16px] p-4 border border-roseBadgeText/30 bg-roseBadgeBg text-roseBadgeText text-xs sm:text-sm leading-relaxed";
+                fb.innerHTML = `<div class="font-extrabold mb-1">❌ Неправильна послідовність. Правильний порядок:</div><div class="text-ink">${correctOrderList}</div>`;
+            }
+        }
+
+        /* =========================================================================
+           12. РЕЖИМ 6: ФЛЕШ-КАРТКИ ПАМ'ЯТІ (23 КАРТКИ: 1 ПОДІЯ / ОБ'ЄКТ НА КАРТКУ)
+           ========================================================================= */
+        function renderFlashcardsView(container) {
+            const categories = ["Усі", "Дати", "Князі", "Культура", "Терміни"];
+            const filtered = activeSession.flashFilter === "Усі"
+                ? FLASHCARDS_DATA
+                : FLASHCARDS_DATA.filter(c => c.category === activeSession.flashFilter);
+
+            if (activeSession.flashIndex >= filtered.length) {
+                activeSession.flashIndex = 0;
+            }
+
+            const card = filtered[activeSession.flashIndex];
+            const isLearned = appState.learnedCards.includes(card.id);
+
+            document.getElementById("modeHeaderSubtitle").textContent = `Картка ${activeSession.flashIndex + 1} з ${filtered.length} • Вивчено: ${appState.learnedCards.length}/${FLASHCARDS_DATA.length}`;
+            document.getElementById("modeProgressBar").style.width = `${Math.round(((activeSession.flashIndex + 1) / filtered.length) * 100)}%`;
+
+            const filterButtons = categories.map(cat => `
+                <button onclick="setFlashFilter('${cat}')"
+                    class="hv-btn text-xs font-extrabold px-3.5 py-2 rounded-full transition-all ${
+                        activeSession.flashFilter === cat
+                            ? "bg-forest text-cardCream"
+                            : "bg-cardCream border border-cardBorder text-forest hover:bg-iconBox"
+                    }">
+                    ${cat}
+                </button>
+            `).join("");
+
+            container.innerHTML = `
+                <div class="space-y-5 fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-1.5">${filterButtons}</div>
+                        <span class="text-xs font-bold text-muted">Натисни на картку, щоб перевернути 🎁</span>
+                    </div>
+
+                    <div class="flashcard-scene max-w-2xl mx-auto relative">
+                        <img data-sticker-key="red_bow" class="card-corner-sticker rotate-12" alt="" />
+                        <div onclick="flipFlashcard()" class="flashcard-inner ${activeSession.flashFlipped ? "is-flipped" : ""}">
+                            <div class="flashcard-face bg-cardCream border-2 border-cardBorder p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="bg-forestBadgeBg text-forest text-xs font-extrabold px-3 py-1 rounded-full">
+                                        🎄 ${card.category}
+                                    </span>
+                                    ${isLearned ? `<span class="bg-goldSoft text-ink text-xs font-extrabold px-3 py-1 rounded-full">✓ Засвоєно</span>` : ""}
+                                </div>
+                                <div class="text-center my-auto py-6">
+                                    <div class="text-lg sm:text-2xl font-extrabold text-forest leading-snug">
+                                        ${card.front}
+                                    </div>
+                                </div>
+                                <div class="text-center text-xs font-semibold text-muted">
+                                    Клікни, щоб відкрити пояснення →
+                                </div>
+                            </div>
+
+                            <div class="flashcard-face flashcard-back bg-forest text-cardCream border-2 border-forestDark p-6 sm:p-8 flex flex-col justify-between shadow-md">
+                                <div class="flex items-center justify-between">
+                                    <span class="bg-cardCream/15 text-cardCream text-xs font-extrabold px-3 py-1 rounded-full">
+                                        Тема 5 НМТ • ${card.category}
+                                    </span>
+                                    <span class="text-xs font-bold text-goldSoft">${card.front}</span>
+                                </div>
+                                <div class="text-center my-auto py-4">
+                                    <p class="text-sm sm:text-base font-medium leading-relaxed text-cardCream">
+                                        ${card.back}
+                                    </p>
+                                </div>
+                                <div class="text-center text-xs text-cardCream/75">
+                                    Натисни, щоб повернути лицьову сторону ↺
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="prevFlashcard()" class="hv-btn bg-cardCream hover:bg-iconBox border border-cardBorder text-forest font-bold text-xs sm:text-sm px-4 py-3 rounded-[14px]">
+                            ← Попередня
+                        </button>
+
+                        <button onclick="markFlashcardLearned('${card.id}')"
+                            class="hv-btn ${isLearned ? "bg-forestBadgeBg text-forest border border-forest/30" : "bg-goldAccent text-forestDark"} font-extrabold text-xs sm:text-sm px-5 py-3 rounded-[14px]">
+                            ${isLearned ? "✓ Засвоєно" : "Позначити вивченим (+10 XP)"}
+                        </button>
+
+                        <button onclick="nextFlashcard()" class="hv-btn bg-forest hover:bg-forestDark text-cardCream font-bold text-xs sm:text-sm px-4 py-3 rounded-[14px]">
+                            Наступна →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setFlashFilter(cat) {
+            activeSession.flashFilter = cat;
+            activeSession.flashIndex = 0;
+            activeSession.flashFlipped = false;
+            renderCurrentStep();
+        }
+
+        function flipFlashcard() {
+            activeSession.flashFlipped = !activeSession.flashFlipped;
+            renderCurrentStep();
+        }
+
+        function prevFlashcard() {
+            const filtered = activeSession.flashFilter === "Усі"
+                ? FLASHCARDS_DATA
+                : FLASHCARDS_DATA.filter(c => c.category === activeSession.flashFilter);
+            activeSession.flashIndex = (activeSession.flashIndex - 1 + filtered.length) % filtered.length;
+            activeSession.flashFlipped = false;
+            renderCurrentStep();
+        }
+
+        function nextFlashcard() {
+            const filtered = activeSession.flashFilter === "Усі"
+                ? FLASHCARDS_DATA
+                : FLASHCARDS_DATA.filter(c => c.category === activeSession.flashFilter);
+            activeSession.flashIndex = (activeSession.flashIndex + 1) % filtered.length;
+            activeSession.flashFlipped = false;
+            renderCurrentStep();
+        }
+
+        function markFlashcardLearned(cardId) {
+            if (!appState.learnedCards.includes(cardId)) {
+                appState.learnedCards.push(cardId);
+                appState.xp += 10;
+                activeSession.sessionXp += 10;
+                if (appState.learnedCards.length >= 10 && !appState.completedModules.includes("flashcards")) {
+                    appState.completedModules.push("flashcards");
+                }
+                saveProgress();
+                updateSessionHeader();
+            }
+            nextFlashcard();
+        }
+
+        /* =========================================================================
+           13. ЗАВЕРШЕННЯ МОДУЛЯ ТА КЕРУВАННЯ З КЛАВІАТУРИ
+           ========================================================================= */
+        function finishModule(total) {
+            const mode = activeSession.mode;
+            if (mode && !appState.completedModules.includes(mode)) {
+                appState.completedModules.push(mode);
+                saveProgress();
+            }
+
+            const percent = Math.round((activeSession.correctCount / total) * 100);
+            document.getElementById("workspaceScreen").classList.add("hidden");
+            document.getElementById("summaryScreen").classList.remove("hidden");
+
+            document.getElementById("summaryCorrect").textContent = `${activeSession.correctCount} / ${total}`;
+            document.getElementById("summaryXp").textContent = `+${activeSession.sessionXp} XP`;
+            document.getElementById("summaryPercent").textContent = `${percent}%`;
+
+            document.getElementById("summaryEmoji").textContent = percent >= 80 ? "🎄" : percent >= 50 ? "🎅" : "☃️";
+            document.getElementById("summaryTitle").textContent = percent >= 80
+                ? "Відмінний результат з Теми 5 НМТ!"
+                : percent >= 50
+                    ? "Добрий результат. Продовжуй закріплювати матеріал."
+                    : "Варто повторити матеріал на флеш-картках і пройти модуль ще раз.";
+
+            document.getElementById("summaryMeme").textContent = percent >= 80
+                ? "Ключові дати, постаті, унії, терміни та пам'ятки культури Теми 5 засвоєно на високому рівні."
+                : percent >= 50
+                    ? "Частину матеріалу засвоєно добре, але окремі дати чи назви пам'яток ще варто повторити."
+                    : "Переглянь пояснення до завдань та флеш-картки, щоб впевнено орієнтуватися в подіях XIV — першої половини XVI ст.";
+
+            document.getElementById("restartModuleBtn").onclick = () => startMode(mode);
+            applyStickerUrlsToDom();
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (!activeSession.mode) return;
+            if (!document.getElementById("zoomModal").classList.contains("hidden")) {
+                if (e.key === "Escape") closeZoomModal();
+                return;
+            }
+
+            const mode = activeSession.mode;
+            if (["quotes", "princes", "terms", "culture"].includes(mode)) {
+                const xp = mode === "culture" ? 20 : 15;
+                if (!activeSession.answered) {
+                    const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "а": 0, "б": 1, "в": 2, "г": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+                    const idx = keyMap[e.key.toLowerCase()];
+                    if (idx !== undefined) submitQuizAnswer(idx, xp);
+                } else if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    nextStep();
+                }
+            } else if (mode === "flashcards") {
+                if (e.key === " ") {
+                    e.preventDefault();
+                    flipFlashcard();
+                } else if (e.key === "ArrowRight") {
+                    nextFlashcard();
+                } else if (e.key === "ArrowLeft") {
+                    prevFlashcard();
+                }
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadProgress();
+            generateAllStickers();
+            applyStickerUrlsToDom();
+        });
+    </script>
+</body>
+</html>
